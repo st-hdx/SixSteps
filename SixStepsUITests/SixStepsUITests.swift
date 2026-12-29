@@ -35,9 +35,9 @@ final class SixStepsUITests: XCTestCase {
         app.buttons["記録する"].tap()
         XCTAssertTrue(app.navigationBars["記録する"].waitForExistence(timeout: 5))
 
-        // 腕立てステップ1は 初級1セット×10回 / 上級3セット×50回
-        XCTAssertTrue(app.staticTexts["10回"].exists, "初級の基準で開いていない")
-        XCTAssertFalse(app.staticTexts["50回"].exists, "上級の基準で開いている")
+        // 初級は1セット。上級(3セット)で開いていたら行が増えているはず。
+        // 回数そのものは初期値の決め方を変えると動くので見ない
+        XCTAssertTrue(app.staticTexts["1セット目"].exists)
         XCTAssertFalse(app.staticTexts["2セット目"].exists, "セット数が初級(1)になっていない")
     }
 
@@ -47,8 +47,7 @@ final class SixStepsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["ブリッジ"].waitForExistence(timeout: 10))
         app.staticTexts["ブリッジ"].tap()
 
-        // ステップ9(クロージングブリッジ)は 初級1セット×1回 / 上級2セット×6回 で、
-        // 操作が軽いぶんテストが速い
+        // 終盤の段は目標回数が小さく、操作が軽いぶんテストが速い
         let step9 = app.staticTexts["クロージングブリッジ"]
         XCTAssertTrue(step9.waitForExistence(timeout: 5))
         step9.tap()
@@ -56,12 +55,13 @@ final class SixStepsUITests: XCTestCase {
         app.buttons["記録する"].tap()
         XCTAssertTrue(app.navigationBars["記録する"].waitForExistence(timeout: 5))
 
+        // 上級の目標を確実に超えるまで積む(目標値が変わっても通るように多めに叩く)
         let increment = app.steppers.firstMatch.buttons.element(boundBy: 1)
-        for _ in 0..<5 { increment.tap() }          // 1回 → 6回
-        app.buttons["セットを足す"].tap()              // 2セット目も6回
+        for _ in 0..<25 { increment.tap() }
+        app.buttons["セットを足す"].tap()              // 2セット目も同じ回数
 
         XCTAssertTrue(app.staticTexts["この内容で「上級」に届いている"].waitForExistence(timeout: 3),
-                      "2セット×6回で上級に届いていない")
+                      "上級に届いていない")
         app.buttons["保存"].tap()
 
         let advance = app.buttons["ステップ10へ進む"]
@@ -135,7 +135,7 @@ extension SixStepsUITests {
         attach(app, "03-log-sheet")
 
         let increment = app.steppers.firstMatch.buttons.element(boundBy: 1)
-        for _ in 0..<5 { increment.tap() }
+        for _ in 0..<25 { increment.tap() }
         app.buttons["セットを足す"].tap()
         attach(app, "04-log-sheet-met")
 

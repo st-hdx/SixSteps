@@ -45,104 +45,94 @@ enum ExerciseKind: String, Codable, CaseIterable, Identifiable {
     var steps: [ProgressionStep] { ExerciseCatalog.steps(for: self) }
 }
 
-/// 10段の初期値。
+/// 10段の名前と、目標回数の初期値。
 ///
-/// **この数字は目安として入れてあるだけで、本の表そのものではない。**
-/// 手元の本と違っていたら、設定画面でステップごとに直せるようにしてある
-/// (直した値は端末に保存され、この表より優先される)。
+/// 段の名前は自重トレーニングで広く使われている動作の呼び名。
+/// **目標回数は、段の難しさと種目の性質だけから機械的に決めた目安で、
+/// 特定の本やプログラムの表を写したものではない。**
+/// 自分の本やコーチの指示に合わせて、設定画面でステップごとに直せる
+/// (直した値は端末に保存され、この初期値より優先される)。
 enum ExerciseCatalog {
 
     static func steps(for kind: ExerciseKind) -> [ProgressionStep] {
-        switch kind {
-        case .pushup: return pushups
-        case .squat: return squats
-        case .pullup: return pullups
-        case .legRaise: return legRaises
-        case .bridge: return bridges
-        case .handstandPushup: return handstandPushups
+        let names = stepNames(for: kind)
+        return names.enumerated().map { index, name in
+            let number = index + 1
+            let (b, i, p) = standards(for: kind, step: number)
+            return ProgressionStep(number: number, name: name,
+                                   beginner: b, intermediate: i, progression: p)
         }
     }
 
-    private static func step(_ n: Int, _ name: String,
-                             _ b: Standard, _ i: Standard, _ p: Standard) -> ProgressionStep {
-        ProgressionStep(number: n, name: name, beginner: b, intermediate: i, progression: p)
+    // MARK: - 目標回数の決め方
+
+    /// 種目ごとの「いちばんやさしい段で目指す回数」。
+    /// 自重の負荷が軽い種目ほど多く、重い種目ほど少ない。
+    private static func baseReps(_ kind: ExerciseKind) -> Int {
+        switch kind {
+        case .pushup, .squat: return 40
+        case .legRaise: return 25
+        case .bridge: return 20
+        case .pullup: return 15
+        case .handstandPushup: return 12
+        }
     }
 
-    static let pushups: [ProgressionStep] = [
-        step(1,  "壁腕立て伏せ",          Standard(1, 10), Standard(2, 25), Standard(3, 50)),
-        step(2,  "斜め腕立て伏せ",        Standard(1, 10), Standard(2, 20), Standard(3, 40)),
-        step(3,  "膝つき腕立て伏せ",      Standard(1, 10), Standard(2, 15), Standard(3, 30)),
-        step(4,  "ハーフ腕立て伏せ",      Standard(1, 8),  Standard(2, 12), Standard(2, 25)),
-        step(5,  "フル腕立て伏せ",        Standard(1, 5),  Standard(2, 10), Standard(2, 20)),
-        step(6,  "ナロー腕立て伏せ",      Standard(1, 5),  Standard(2, 10), Standard(2, 20)),
-        step(7,  "非対称腕立て伏せ",      Standard(1, 5),  Standard(2, 10), Standard(2, 20)),
-        step(8,  "ハーフ片手腕立て伏せ",  Standard(1, 5),  Standard(2, 10), Standard(2, 20)),
-        step(9,  "レバー腕立て伏せ",      Standard(1, 5),  Standard(2, 10), Standard(2, 20)),
-        step(10, "片手腕立て伏せ",        Standard(1, 5),  Standard(2, 10), Standard(1, 100)),
-    ]
+    /// 静止して耐える段(逆立ち系の最初の3段)は、回数ではなく秒で数える。
+    private static func isHold(_ kind: ExerciseKind, _ step: Int) -> Bool {
+        kind == .handstandPushup && step <= 3
+    }
 
-    static let squats: [ProgressionStep] = [
-        step(1,  "肩立ちスクワット",        Standard(1, 10), Standard(2, 25), Standard(3, 50)),
-        step(2,  "ジャックナイフスクワット", Standard(1, 10), Standard(2, 20), Standard(3, 40)),
-        step(3,  "支持つきスクワット",      Standard(1, 10), Standard(2, 15), Standard(3, 30)),
-        step(4,  "ハーフスクワット",        Standard(1, 8),  Standard(2, 35), Standard(2, 50)),
-        step(5,  "フルスクワット",          Standard(1, 5),  Standard(2, 10), Standard(2, 30)),
-        step(6,  "ナロースクワット",        Standard(1, 5),  Standard(2, 10), Standard(2, 20)),
-        step(7,  "非対称スクワット",        Standard(1, 5),  Standard(2, 10), Standard(2, 20)),
-        step(8,  "ハーフ片脚スクワット",    Standard(1, 5),  Standard(2, 10), Standard(2, 20)),
-        step(9,  "補助つき片脚スクワット",  Standard(1, 5),  Standard(2, 10), Standard(2, 20)),
-        step(10, "片脚スクワット",          Standard(1, 5),  Standard(2, 10), Standard(2, 50)),
-    ]
+    private static func standards(for kind: ExerciseKind,
+                                  step: Int) -> (Standard, Standard, Standard) {
+        if isHold(kind, step) {
+            // 15秒 → 30秒 → 60秒。段が上がるほど基準は短くする
+            let top = [60, 45, 30][step - 1]
+            return (Standard(1, max(10, top / 4), .seconds),
+                    Standard(1, max(15, top / 2), .seconds),
+                    Standard(1, top, .seconds))
+        }
 
-    static let pullups: [ProgressionStep] = [
-        step(1,  "垂直懸垂",              Standard(1, 10), Standard(2, 20), Standard(3, 40)),
-        step(2,  "水平懸垂",              Standard(1, 10), Standard(2, 20), Standard(3, 30)),
-        step(3,  "ジャックナイフ懸垂",    Standard(1, 10), Standard(2, 15), Standard(3, 20)),
-        step(4,  "ハーフ懸垂",            Standard(1, 8),  Standard(2, 11), Standard(2, 15)),
-        step(5,  "フル懸垂",              Standard(1, 5),  Standard(2, 8),  Standard(2, 10)),
-        step(6,  "ナロー懸垂",            Standard(1, 5),  Standard(2, 8),  Standard(2, 10)),
-        step(7,  "非対称懸垂",            Standard(1, 5),  Standard(2, 7),  Standard(2, 9)),
-        step(8,  "ハーフ片手懸垂",        Standard(1, 4),  Standard(2, 6),  Standard(2, 8)),
-        step(9,  "補助つき片手懸垂",      Standard(1, 3),  Standard(2, 5),  Standard(2, 7)),
-        step(10, "片手懸垂",              Standard(1, 1),  Standard(2, 3),  Standard(2, 6)),
-    ]
+        // 段が1つ上がるごとに7%ずつ目標回数を下げる。下限は3回
+        let decay = max(0.28, 1.0 - 0.07 * Double(step - 1))
+        let top = max(3, Int((Double(baseReps(kind)) * decay).rounded()))
 
-    static let legRaises: [ProgressionStep] = [
-        step(1,  "ニータック",                  Standard(1, 10), Standard(2, 25), Standard(3, 40)),
-        step(2,  "床ニーレイズ",                Standard(1, 10), Standard(2, 20), Standard(3, 35)),
-        step(3,  "床曲げ脚上げ",                Standard(1, 10), Standard(2, 15), Standard(3, 30)),
-        step(4,  "床カエル脚上げ",              Standard(1, 10), Standard(2, 15), Standard(3, 25)),
-        step(5,  "床伸ばし脚上げ",              Standard(1, 10), Standard(2, 15), Standard(2, 20)),
-        step(6,  "ぶら下がりニーレイズ",        Standard(1, 10), Standard(2, 15), Standard(2, 20)),
-        step(7,  "ぶら下がり曲げ脚上げ",        Standard(1, 10), Standard(2, 15), Standard(2, 15)),
-        step(8,  "ぶら下がりカエル脚上げ",      Standard(1, 5),  Standard(2, 10), Standard(2, 15)),
-        step(9,  "部分的な伸ばし脚上げ",        Standard(1, 5),  Standard(2, 10), Standard(2, 15)),
-        step(10, "ぶら下がり伸ばし脚上げ",      Standard(1, 5),  Standard(2, 10), Standard(2, 30)),
-    ]
+        // やさしい段は3セット、難しい段は2セットで組む
+        let topSets = step <= 4 ? 3 : 2
+        return (Standard(1, max(1, Int((Double(top) * 0.45).rounded()))),
+                Standard(2, max(2, Int((Double(top) * 0.7).rounded()))),
+                Standard(topSets, top))
+    }
 
-    static let bridges: [ProgressionStep] = [
-        step(1,  "ショートブリッジ",          Standard(1, 10), Standard(2, 25), Standard(3, 50)),
-        step(2,  "ストレートブリッジ",        Standard(1, 10), Standard(2, 20), Standard(3, 40)),
-        step(3,  "傾斜ブリッジ",              Standard(1, 8),  Standard(2, 15), Standard(3, 30)),
-        step(4,  "ヘッドブリッジ",            Standard(1, 8),  Standard(2, 15), Standard(2, 25)),
-        step(5,  "ハーフブリッジ",            Standard(1, 8),  Standard(2, 15), Standard(2, 20)),
-        step(6,  "フルブリッジ",              Standard(1, 6),  Standard(2, 10), Standard(2, 15)),
-        step(7,  "壁歩きブリッジ(下り)",      Standard(1, 3),  Standard(2, 6),  Standard(2, 10)),
-        step(8,  "壁歩きブリッジ(上り)",      Standard(1, 2),  Standard(2, 4),  Standard(2, 8)),
-        step(9,  "クロージングブリッジ",      Standard(1, 1),  Standard(2, 3),  Standard(2, 6)),
-        step(10, "立ち上がりブリッジ",        Standard(1, 1),  Standard(2, 3),  Standard(2, 30)),
-    ]
+    // MARK: - 段の名前
 
-    static let handstandPushups: [ProgressionStep] = [
-        step(1,  "壁ヘッドスタンド",                Standard(1, 30, .seconds), Standard(1, 60, .seconds), Standard(1, 120, .seconds)),
-        step(2,  "クロウスタンド",                  Standard(1, 10, .seconds), Standard(1, 30, .seconds), Standard(1, 60, .seconds)),
-        step(3,  "壁ハンドスタンド",                Standard(1, 30, .seconds), Standard(1, 60, .seconds), Standard(1, 120, .seconds)),
-        step(4,  "ハーフ逆立ち腕立て伏せ",          Standard(1, 5),  Standard(2, 10), Standard(2, 20)),
-        step(5,  "逆立ち腕立て伏せ",                Standard(1, 5),  Standard(2, 10), Standard(2, 15)),
-        step(6,  "ナロー逆立ち腕立て伏せ",          Standard(1, 5),  Standard(2, 9),  Standard(2, 12)),
-        step(7,  "非対称逆立ち腕立て伏せ",          Standard(1, 5),  Standard(2, 8),  Standard(2, 10)),
-        step(8,  "ハーフ片手逆立ち腕立て伏せ",      Standard(1, 4),  Standard(2, 6),  Standard(2, 8)),
-        step(9,  "レバー逆立ち腕立て伏せ",          Standard(1, 3),  Standard(2, 4),  Standard(2, 6)),
-        step(10, "片手逆立ち腕立て伏せ",            Standard(1, 1),  Standard(2, 2),  Standard(2, 5)),
-    ]
+    private static func stepNames(for kind: ExerciseKind) -> [String] {
+        switch kind {
+        case .pushup:
+            return ["壁腕立て伏せ", "斜め腕立て伏せ", "膝つき腕立て伏せ", "ハーフ腕立て伏せ",
+                    "フル腕立て伏せ", "ナロー腕立て伏せ", "非対称腕立て伏せ",
+                    "ハーフ片手腕立て伏せ", "レバー腕立て伏せ", "片手腕立て伏せ"]
+        case .squat:
+            return ["肩立ちスクワット", "ジャックナイフスクワット", "支持つきスクワット",
+                    "ハーフスクワット", "フルスクワット", "ナロースクワット",
+                    "非対称スクワット", "ハーフ片脚スクワット", "補助つき片脚スクワット",
+                    "片脚スクワット"]
+        case .pullup:
+            return ["垂直懸垂", "水平懸垂", "ジャックナイフ懸垂", "ハーフ懸垂", "フル懸垂",
+                    "ナロー懸垂", "非対称懸垂", "ハーフ片手懸垂", "補助つき片手懸垂", "片手懸垂"]
+        case .legRaise:
+            return ["ニータック", "床ニーレイズ", "床曲げ脚上げ", "床カエル脚上げ",
+                    "床伸ばし脚上げ", "ぶら下がりニーレイズ", "ぶら下がり曲げ脚上げ",
+                    "ぶら下がりカエル脚上げ", "部分的な伸ばし脚上げ", "ぶら下がり伸ばし脚上げ"]
+        case .bridge:
+            return ["ショートブリッジ", "ストレートブリッジ", "傾斜ブリッジ", "ヘッドブリッジ",
+                    "ハーフブリッジ", "フルブリッジ", "壁歩きブリッジ(下り)",
+                    "壁歩きブリッジ(上り)", "クロージングブリッジ", "立ち上がりブリッジ"]
+        case .handstandPushup:
+            return ["壁ヘッドスタンド", "クロウスタンド", "壁ハンドスタンド",
+                    "ハーフ逆立ち腕立て伏せ", "逆立ち腕立て伏せ", "ナロー逆立ち腕立て伏せ",
+                    "非対称逆立ち腕立て伏せ", "ハーフ片手逆立ち腕立て伏せ",
+                    "レバー逆立ち腕立て伏せ", "片手逆立ち腕立て伏せ"]
+        }
+    }
 }
