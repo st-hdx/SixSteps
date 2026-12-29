@@ -15,7 +15,7 @@ struct ExerciseDetailView: View {
                     loggingStep = current
                 }
             } header: {
-                Text("いまここ")
+                Text("detail_section_current")
             } footer: {
                 if let note = kind.equipmentNote {
                     Text(note)
@@ -25,16 +25,22 @@ struct ExerciseDetailView: View {
             if store.canAdvance(kind) {
                 Section {
                     Button {
+                        let next = current + 1
                         store.advance(kind)
+                        Analytics.shared.track(AnalyticsEvent.stepAdvanced, [
+                            "exercise": kind.analyticsID,
+                            "step": "\(next)",
+                        ])
                     } label: {
-                        Label("ステップ\(current + 1)へ進む", systemImage: "arrow.up.forward")
+                        Label(String(format: NSLocalizedString("advance_to", comment: ""), current + 1),
+                              systemImage: "arrow.up.forward")
                     }
                 } footer: {
-                    Text("上級の基準を満たした記録が入っている。")
+                    Text("advance_footer")
                 }
             }
 
-            Section("10段") {
+            Section("detail_section_steps") {
                 ForEach(store.steps(for: kind)) { step in
                     StepRow(kind: kind, step: step, isCurrent: step.number == current)
                         .contentShape(Rectangle())
@@ -46,14 +52,14 @@ struct ExerciseDetailView: View {
 
             let recent = store.logs(for: kind).prefix(5)
             if !recent.isEmpty {
-                Section("最近の記録") {
+                Section("detail_section_recent") {
                     ForEach(Array(recent)) { log in
                         LogRow(log: log, showsKind: false)
                     }
                 }
             }
         }
-        .navigationTitle(kind.name)
+        .navigationTitle(kind.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: Binding(
             get: { loggingStep.map { StepNumber(value: $0) } },
@@ -82,10 +88,10 @@ private struct CurrentStepCard: View {
 
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("ステップ\(number) / 10")
+                Text(String(format: NSLocalizedString("step_of_ten", comment: ""), number))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text(step.name)
+                Text(step.displayName)
                     .font(.title3.bold())
             }
 
@@ -97,7 +103,7 @@ private struct CurrentStepCard: View {
             }
 
             Button(action: onLog) {
-                Label("記録する", systemImage: "plus.circle.fill")
+                Label("log_button", systemImage: "plus.circle.fill")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -112,19 +118,24 @@ private struct StandardRow: View {
     let reached: Bool
 
     var body: some View {
-        HStack {
+        // 1行に3つ並べると英語で入りきらない(Intermediate / Ready to move up)。
+        // 段階と基準を上、補足を下の2行にする。
+        HStack(alignment: .top, spacing: 8) {
             Image(systemName: reached ? "checkmark.circle.fill" : "circle")
                 .foregroundStyle(reached ? Theme.color(for: level) : Color.secondary.opacity(0.5))
                 .font(.footnote)
-            Text(level.label)
-                .font(.footnote)
-                .frame(width: 32, alignment: .leading)
-            Text(standard.label)
-                .font(.footnote.monospacedDigit())
-            Spacer()
-            Text(level.note)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 8) {
+                    Text(level.label)
+                        .font(.footnote)
+                    Text(standard.label)
+                        .font(.footnote.monospacedDigit())
+                }
+                Text(level.note)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
         }
     }
 }
@@ -146,7 +157,7 @@ private struct StepRow: View {
                 .background(isCurrent ? Theme.accent : Color.secondary.opacity(0.15), in: Circle())
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(step.name)
+                Text(step.displayName)
                     .font(.subheadline)
                 Text(step.progression.label)
                     .font(.caption2.monospacedDigit())

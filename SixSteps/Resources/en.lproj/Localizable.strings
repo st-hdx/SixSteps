@@ -1,0 +1,160 @@
+/* SixSteps — English */
+
+/* Tabs */
+"tab_exercises" = "Exercises";
+"tab_history" = "History";
+
+/* Exercise list */
+"list_title" = "Six Steps";
+"list_footer" = "You decide which step you are on. Once a logged session meets the progression standard, the app offers to move you up.";
+"settings_button" = "Settings";
+"badge_next" = "Next";
+"trained_days" = "Days trained";
+"trained_days_value" = "%d days";
+"step_with_name" = "Step %1$d · %2$@";
+"reached_level" = "Reached %@";
+"no_logs_yet" = "No sessions yet";
+
+/* Exercise detail */
+"detail_section_current" = "Where you are";
+"detail_section_steps" = "All 10 steps";
+"detail_section_recent" = "Recent sessions";
+"step_of_ten" = "Step %d of 10";
+"advance_to" = "Move up to step %d";
+"advance_footer" = "You have a logged session that meets the progression standard.";
+"log_button" = "Log a session";
+
+/* Log sheet */
+"log_title" = "Log a session";
+"set_index" = "Set %d";
+"add_set" = "Add a set";
+"log_footer" = "Target: %@. Meet it and you can move up a step.";
+"log_date" = "Date";
+"reached_in_this_log" = "This session meets the %@ standard";
+"cancel" = "Cancel";
+"save" = "Save";
+
+/* History */
+"history_title" = "History";
+"history_empty" = "No sessions yet";
+"history_row_kind_step" = "%1$@ · Step %2$d";
+"history_row_step" = "Step %d";
+"history_total" = "%d total";
+
+/* Settings */
+"settings_title" = "Settings";
+"settings_close" = "Close";
+"settings_section_standards" = "Adjust standards";
+"settings_standards_footer" = "The built-in targets are rough defaults derived from how hard each step is. Adjust any step here to match your own book or coach.";
+"settings_reset_all" = "Reset every adjusted standard";
+"settings_reset_step" = "Reset this step";
+"settings_log_count" = "Sessions logged";
+"settings_log_count_value" = "%d";
+"settings_privacy_footer" = "Your sessions stay on this device. To see how the app is used, it sends only an anonymous install ID, event names, the exercise and the step number — never the contents of your sessions or the standards you adjusted.";
+"settings_rate" = "Write a review";
+"settings_section_about" = "About";
+"standard_sets" = "Sets";
+"standard_reps" = "Reps";
+"standard_seconds" = "Seconds";
+"step_number_title" = "Step %d";
+
+/* Standards */
+"standard_label_reps" = "%1$d × %2$d reps";
+"standard_label_seconds" = "%1$d × %2$ds";
+"value_reps" = "%d reps";
+"value_seconds" = "%ds";
+"sets_label_reps" = "%@ reps";
+"sets_label_seconds" = "%@s";
+"sets_separator" = " · ";
+
+/* Levels */
+"level_beginner" = "Beginner";
+"level_intermediate" = "Intermediate";
+"level_progression" = "Progression";
+"level_note_beginner" = "Ready to work on this step";
+"level_note_intermediate" = "Halfway there";
+"level_note_progression" = "Ready to move up";
+
+/* Exercises */
+"exercise_pushup" = "Pushups";
+"exercise_squat" = "Squats";
+"exercise_pullup" = "Pullups";
+"exercise_legraise" = "Leg Raises";
+"exercise_bridge" = "Bridges";
+"exercise_handstand_pushup" = "Handstand Pushups";
+
+/* Equipment notes */
+"equipment_pullup" = "Step 4 and up need a bar or something solid to hang from.";
+"equipment_legraise" = "Step 6 and up need a bar or something solid to hang from.";
+
+/* Ten steps — Pushups */
+"step_pushup_1" = "Wall Pushups";
+"step_pushup_2" = "Incline Pushups";
+"step_pushup_3" = "Kneeling Pushups";
+"step_pushup_4" = "Half Pushups";
+"step_pushup_5" = "Full Pushups";
+"step_pushup_6" = "Close Pushups";
+"step_pushup_7" = "Uneven Pushups";
+"step_pushup_8" = "Half One-Arm Pushups";
+"step_pushup_9" = "Lever Pushups";
+"step_pushup_10" = "One-Arm Pushups";
+
+/* Ten steps — Squats */
+"step_squat_1" = "Shoulderstand Squats";
+"step_squat_2" = "Jackknife Squats";
+"step_squat_3" = "Supported Squats";
+"step_squat_4" = "Half Squats";
+"step_squat_5" = "Full Squats";
+"step_squat_6" = "Close Squats";
+"step_squat_7" = "Uneven Squats";
+"step_squat_8" = "Half One-Leg Squats";
+"step_squat_9" = "Assisted One-Leg Squats";
+"step_squat_10" = "One-Leg Squats";
+
+/* Ten steps — Pullups */
+"step_pullup_1" = "Vertical Pulls";
+"step_pullup_2" = "Horizontal Pulls";
+"step_pullup_3" = "Jackknife Pullups";
+"step_pullup_4" = "Half Pullups";
+"step_pullup_5" = "Full Pullups";
+"step_pullup_6" = "Close Pullups";
+"step_pullup_7" = "Uneven Pullups";
+"step_pullup_8" = "Half One-Arm Pullups";
+"step_pullup_9" = "Assisted One-Arm Pullups";
+"step_pullup_10" = "One-Arm Pullups";
+
+/* Ten steps — Leg Raises */
+"step_legraise_1" = "Knee Tucks";
+"step_legraise_2" = "Flat Knee Raises";
+"step_legraise_3" = "Flat Bent Leg Raises";
+"step_legraise_4" = "Flat Frog Raises";
+"step_legraise_5" = "Flat Straight Leg Raises";
+"step_legraise_6" = "Hanging Knee Raises";
+"step_legraise_7" = "Hanging Bent Leg Raises";
+"step_legraise_8" = "Hanging Frog Raises";
+"step_legraise_9" = "Partial Straight Leg Raises";
+"step_legraise_10" = "Hanging Straight Leg Raises";
+
+/* Ten steps — Bridges */
+"step_bridge_1" = "Short Bridges";
+"step_bridge_2" = "Straight Bridges";
+"step_bridge_3" = "Angled Bridges";
+"step_bridge_4" = "Head Bridges";
+"step_bridge_5" = "Half Bridges";
+"step_bridge_6" = "Full Bridges";
+"step_bridge_7" = "Wall Walking Bridges (down)";
+"step_bridge_8" = "Wall Walking Bridges (up)";
+"step_bridge_9" = "Closing Bridges";
+"step_bridge_10" = "Stand-to-Stand Bridges";
+
+/* Ten steps — Handstand Pushups */
+"step_handstand_pushup_1" = "Wall Headstands";
+"step_handstand_pushup_2" = "Crow Stands";
+"step_handstand_pushup_3" = "Wall Handstands";
+"step_handstand_pushup_4" = "Half Handstand Pushups";
+"step_handstand_pushup_5" = "Handstand Pushups";
+"step_handstand_pushup_6" = "Close Handstand Pushups";
+"step_handstand_pushup_7" = "Uneven Handstand Pushups";
+"step_handstand_pushup_8" = "Half One-Arm Handstand Pushups";
+"step_handstand_pushup_9" = "Lever Handstand Pushups";
+"step_handstand_pushup_10" = "One-Arm Handstand Pushups";

@@ -19,9 +19,36 @@ final class Store: ObservableObject {
     /// 引数名を1文字でも間違えると黙って素通りするので、綴りはここだけに書く。
     static let resetArgument = "-uiTestReset"
 
+    /// 計測の送信だけを止めて、積むところまでは本番と同じに動かす引数。
+    /// 「除外が効いていること」を裏返しから確かめるためだけにある
+    /// (この引数は `-uiTest` で始めない。始めると下の判定に飲まれて、
+    ///  検証したい「積まれる側」まで止まってしまう)。
+    static let analyticsDryRunArgument = "-analyticsDryRun"
+
+    /// UIテストからの起動か。**計測を止めるかどうかはこの1箇所だけで決める。**
+    /// 他アプリで `-uiTestReset` と `-uitestReset` の1文字違いが黙って素通りし、
+    /// UIテストのイベントが本番の集計に混ざった事故があったので、
+    /// 正しい綴りの一致に加えて `-uiTest…` で始まる引数は全部テスト扱いにする。
+    static var isUITestRun: Bool {
+        ProcessInfo.processInfo.arguments.contains {
+            $0.caseInsensitiveCompare(resetArgument) == .orderedSame
+                || $0.lowercased().hasPrefix("-uitest")
+        }
+    }
+
+    static var isAnalyticsDryRun: Bool {
+        ProcessInfo.processInfo.arguments.contains {
+            $0.caseInsensitiveCompare(analyticsDryRunArgument) == .orderedSame
+        }
+    }
+
+    /// 保存を消してから始めるか。計測の検証用の起動でも、前のテストの記録が
+    /// 残っていると件数が読めないので消す。
+    static var wantsFreshStore: Bool { isUITestRun || isAnalyticsDryRun }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        if ProcessInfo.processInfo.arguments.contains(Self.resetArgument) {
+        if Self.wantsFreshStore {
             for key in [logsKey, stepsKey, overridesKey] {
                 defaults.removeObject(forKey: key)
             }

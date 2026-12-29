@@ -14,16 +14,18 @@ struct ExerciseListView: View {
                         }
                     }
                 } footer: {
-                    Text("現在地は自分で決める。上級の基準を満たした記録が入ると、次のステップへ進む案内が出る。")
+                    Text("list_footer")
                 }
 
                 if store.trainedDayCount > 0 {
                     Section {
-                        LabeledContent("記録した日数", value: "\(store.trainedDayCount)日")
+                        LabeledContent("trained_days",
+                                       value: String(format: NSLocalizedString("trained_days_value", comment: ""),
+                                                     store.trainedDayCount))
                     }
                 }
             }
-            .navigationTitle("6種目10段")
+            .navigationTitle("list_title")
             .navigationDestination(for: ExerciseKind.self) { kind in
                 ExerciseDetailView(kind: kind)
             }
@@ -34,7 +36,7 @@ struct ExerciseListView: View {
                     } label: {
                         Image(systemName: "gearshape")
                     }
-                    .accessibilityLabel("設定")
+                    .accessibilityLabel("settings_button")
                 }
             }
             .sheet(isPresented: $showingSettings) {
@@ -58,11 +60,11 @@ private struct ExerciseRow: View {
                 Image(systemName: kind.symbol)
                     .foregroundStyle(Theme.accent)
                     .frame(width: 24)
-                Text(kind.name)
+                Text(kind.displayName)
                     .font(.headline)
                 Spacer()
                 if store.canAdvance(kind) {
-                    Text("次へ")
+                    Text("badge_next")
                         .font(.caption2.bold())
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -71,7 +73,7 @@ private struct ExerciseRow: View {
                 }
             }
 
-            Text("ステップ\(number)　\(step.name)")
+            Text(Formats.stepWithName(number, step))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
@@ -79,12 +81,31 @@ private struct ExerciseRow: View {
                 Circle()
                     .fill(Theme.color(for: level))
                     .frame(width: 7, height: 7)
-                Text(level.map { "\($0.label)まで到達" } ?? "まだ記録なし")
+                Text(Formats.reachedLevel(level))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .contain)
+    }
+}
+
+/// 文字列に値を差し込む表示。
+///
+/// **`Text("ステップ\(n)")` のように LocalizedStringKey へ補間を書くと、
+/// キーが `%@` になって翻訳が引けなくなる。** 値が入る文は必ずここを通し、
+/// `String(format:)` + `NSLocalizedString` で組む。
+enum Formats {
+    static func stepWithName(_ number: Int, _ step: ProgressionStep) -> String {
+        // String(format:) にインラインの ?? を渡すと 0 になる。先に受けてから渡す。
+        let name = step.displayName
+        return String(format: NSLocalizedString("step_with_name", comment: ""), number, name)
+    }
+
+    static func reachedLevel(_ level: StandardLevel?) -> String {
+        guard let level else { return NSLocalizedString("no_logs_yet", comment: "") }
+        let label = level.label
+        return String(format: NSLocalizedString("reached_level", comment: ""), label)
     }
 }

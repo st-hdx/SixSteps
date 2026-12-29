@@ -10,43 +10,90 @@ struct SettingsView: View {
                 Section {
                     ForEach(ExerciseKind.allCases) { kind in
                         NavigationLink(value: kind) {
-                            Label(kind.name, systemImage: kind.symbol)
+                            Label(kind.displayName, systemImage: kind.symbol)
                         }
                     }
                 } header: {
-                    Text("基準を直す")
+                    Text("settings_section_standards")
                 } footer: {
-                    Text("初期値は目安として入れてあるだけで、本の表そのものではない。手元の本と違っていたらここで直す。")
+                    Text("settings_standards_footer")
                 }
 
                 if store.hasOverrides {
                     Section {
-                        Button("直した基準を全部もとに戻す", role: .destructive) {
+                        Button(role: .destructive) {
                             store.resetAllStandards()
+                        } label: {
+                            Text("settings_reset_all")
                         }
                     }
                 }
 
                 Section {
-                    LabeledContent("記録した日数", value: "\(store.trainedDayCount)日")
-                    LabeledContent("記録の件数", value: "\(store.logs.count)件")
+                    LabeledContent("trained_days",
+                                   value: String(format: NSLocalizedString("trained_days_value", comment: ""),
+                                                 store.trainedDayCount))
+                    LabeledContent("settings_log_count",
+                                   value: String(format: NSLocalizedString("settings_log_count_value", comment: ""),
+                                                 store.logs.count))
                 } footer: {
-                    Text("記録はこの端末のなかだけに保存される。どこにも送らない。")
+                    Text("settings_privacy_footer")
                 }
+
+                Section {
+                    // 検索結果では星の数が最初に目に入る。OS標準のダイアログは
+                    // 出るかどうかをAppleが決めるので、自分で書きに行ける入口も置く。
+                    Button {
+                        Analytics.shared.track(AnalyticsEvent.rateTapped)
+                        ReviewPrompt.openWriteReview()
+                    } label: {
+                        Label("settings_rate", systemImage: "star")
+                    }
+                } header: {
+                    Text("settings_section_about")
+                }
+
+                #if DEBUG
+                AnalyticsDiagnosticsSection()
+                #endif
             }
-            .navigationTitle("設定")
+            .navigationTitle("settings_title")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: ExerciseKind.self) { kind in
                 StandardEditorList(kind: kind)
             }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("閉じる") { dismiss() }
+                    Button("settings_close") { dismiss() }
                 }
             }
         }
     }
 }
+
+#if DEBUG
+/// 計測が送る状態かどうかを画面から読めるようにする。**DEBUGビルドにしか入らない。**
+///
+/// UIテストからの除外は「送っていないこと」なので、画面にも通信にも何も現れず、
+/// 壊れても気づけない(他アプリで引数の1文字違いが黙って素通りし、UIテストの
+/// イベントが本番の集計に混ざった)。ここを読む形にしておけば、
+/// 除外が効いているかどうかをUIテストから判定できる。
+private struct AnalyticsDiagnosticsSection: View {
+    var body: some View {
+        Section {
+            // identifier は付けない。コンテナに付けると子が個別に引けなくなるので、
+            // テストからは文字列そのもの("analytics=off")で探す。
+            Text(verbatim: "analytics=\(Analytics.shared.diagnosticsState)")
+            Text(verbatim: "queued=\(Analytics.shared.queuedCount)")
+            Text(verbatim: "last=\(Analytics.shared.lastEventSummary)")
+        } header: {
+            Text(verbatim: "DEBUG")
+        } footer: {
+            Text(verbatim: "Debug build only. off = nothing is queued, so nothing can be sent.")
+        }
+    }
+}
+#endif
 
 private struct StandardEditorList: View {
     @EnvironmentObject private var store: Store
@@ -59,7 +106,7 @@ private struct StandardEditorList: View {
                     StandardEditor(kind: kind, number: step.number)
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("ステップ\(step.number)　\(step.name)")
+                        Text(Formats.stepWithName(step.number, step))
                             .font(.subheadline)
                         Text(step.progression.label)
                             .font(.caption2.monospacedDigit())
@@ -68,7 +115,7 @@ private struct StandardEditorList: View {
                 }
             }
         }
-        .navigationTitle(kind.name)
+        .navigationTitle(kind.displayName)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -93,17 +140,19 @@ private struct StandardEditor: View {
             }
 
             Section {
-                Button("このステップをもとに戻す", role: .destructive) {
+                Button(role: .destructive) {
                     store.resetStandards(kind, number)
                     load(force: true)
+                } label: {
+                    Text("settings_reset_step")
                 }
             }
         }
-        .navigationTitle("ステップ\(number)")
+        .navigationTitle(String(format: NSLocalizedString("step_number_title", comment: ""), number))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("保存") {
+                Button("save") {
                     store.updateStandards(kind, number,
                                           beginner: beginner,
                                           intermediate: intermediate,
@@ -139,7 +188,7 @@ private struct StandardFields: View {
     var body: some View {
         Stepper(value: $standard.sets, in: 1...10) {
             HStack {
-                Text("セット数")
+                Text("standard_sets")
                 Spacer()
                 Text("\(standard.sets)")
                     .font(.body.monospacedDigit())
@@ -148,9 +197,9 @@ private struct StandardFields: View {
         }
         Stepper(value: $standard.value, in: 1...300, step: standard.unit == .seconds ? 5 : 1) {
             HStack {
-                Text(standard.unit == .seconds ? "秒数" : "回数")
+                Text(LocalizedStringKey(standard.unit.editorTitleKey))
                 Spacer()
-                Text("\(standard.value)\(standard.unit.suffix)")
+                Text(standard.unit.formatted(standard.value))
                     .font(.body.monospacedDigit())
                     .foregroundStyle(.secondary)
             }

@@ -5,11 +5,23 @@ enum StandardUnit: String, Codable {
     case reps
     case seconds
 
-    var suffix: String {
-        switch self {
-        case .reps: return "回"
-        case .seconds: return "秒"
-        }
+    /// 「10回」「30秒」。言語で語順も単位も変わるので、連結せず書式で作る。
+    func formatted(_ value: Int) -> String {
+        let key = self == .reps ? "value_reps" : "value_seconds"
+        return String(format: NSLocalizedString(key, comment: ""), value)
+    }
+
+    /// 「10 ・ 8回」。セット列をまとめて1つの単位で締める。
+    func formattedList(_ values: [Int]) -> String {
+        let separator = NSLocalizedString("sets_separator", comment: "")
+        let joined = values.map(String.init).joined(separator: separator)
+        let key = self == .reps ? "sets_label_reps" : "sets_label_seconds"
+        return String(format: NSLocalizedString(key, comment: ""), joined)
+    }
+
+    /// 基準を直す画面での見出し(「回数」「秒数」)。
+    var editorTitleKey: String {
+        self == .reps ? "standard_reps" : "standard_seconds"
     }
 }
 
@@ -25,9 +37,10 @@ struct Standard: Codable, Equatable, Hashable {
         self.unit = unit
     }
 
-    /// 表示用。「2セット×10回」
+    /// 表示用。「2セット×10回」/「2 × 10 reps」
     var label: String {
-        "\(sets)セット×\(value)\(unit.suffix)"
+        let key = unit == .reps ? "standard_label_reps" : "standard_label_seconds"
+        return String(format: NSLocalizedString(key, comment: ""), sets, value)
     }
 
     /// 記録したセット列がこの基準を満たしているか。
@@ -47,19 +60,23 @@ enum StandardLevel: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     var label: String {
+        NSLocalizedString(labelKey, comment: "")
+    }
+
+    var labelKey: String {
         switch self {
-        case .beginner: return "初級"
-        case .intermediate: return "中級"
-        case .progression: return "上級"
+        case .beginner: return "level_beginner"
+        case .intermediate: return "level_intermediate"
+        case .progression: return "level_progression"
         }
     }
 
     /// 上級の基準は「次のステップに進んでよい」の合図。
     var note: String {
         switch self {
-        case .beginner: return "このステップに取り組める"
-        case .intermediate: return "折り返し地点"
-        case .progression: return "次のステップへ進める"
+        case .beginner: return NSLocalizedString("level_note_beginner", comment: "")
+        case .intermediate: return NSLocalizedString("level_note_intermediate", comment: "")
+        case .progression: return NSLocalizedString("level_note_progression", comment: "")
         }
     }
 }
@@ -67,12 +84,19 @@ enum StandardLevel: String, Codable, CaseIterable, Identifiable {
 /// 1つのステップ(10段のうちの1段)。
 struct ProgressionStep: Codable, Identifiable, Hashable {
     var number: Int
+    /// 段の名前は Localizable.strings のキーで持つ("step_bridge_9" など)。
+    /// 直した基準は端末に保存されるので、名前そのものを入れると
+    /// 端末の言語を変えたときに古い言語のまま残る。
     var name: String
+
     var beginner: Standard
     var intermediate: Standard
     var progression: Standard
 
     var id: Int { number }
+
+    /// 画面に出す名前。
+    var displayName: String { NSLocalizedString(name, comment: "") }
 
     var unit: StandardUnit { progression.unit }
 

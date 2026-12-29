@@ -3,11 +3,24 @@ import XCTest
 final class SixStepsUITests: XCTestCase {
 
     /// アプリ側の Store.resetArgument と同じ綴りでなければ黙って素通りする。
+    /// これを渡した起動では、保存が消え、計測も一切積まれない。
     private let resetArgument = "-uiTestReset"
 
+    /// 送信だけ止めて、積むところまでは本番と同じに動かす引数
+    /// (アプリ側 Store.analyticsDryRunArgument)。除外を裏返しから確かめるために使う。
+    private let analyticsDryRunArgument = "-analyticsDryRun"
+
+    /// 画面の文字列で判定するので、端末の言語を日本語に固定する。
+    /// シミュレータを erase すると英語に戻り、日本語を探すテストが一斉に落ちる。
+    private let japaneseArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+
     private func launchApp() -> XCUIApplication {
+        launchApp(extraArguments: [resetArgument])
+    }
+
+    private func launchApp(extraArguments: [String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += [resetArgument]
+        app.launchArguments += japaneseArguments + extraArguments
         app.launch()
         return app
     }
@@ -110,6 +123,113 @@ final class SixStepsUITests: XCTestCase {
     }
 }
 
+// MARK: - 英語
+
+extension SixStepsUITests {
+
+    /// 英語で起動したときに、画面がちゃんと英語になっていること。
+    ///
+    /// Localizable.strings にキーが無いと、画面にはキーそのもの("list_footer")が出る。
+    /// 日本語だけ見ていると気づけないので、代表的な文字列をここで押さえる。
+    func testEnglishLocalization() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", resetArgument]
+        app.launch()
+
+        XCTAssertTrue(app.navigationBars["Six Steps"].waitForExistence(timeout: 10))
+        for name in ["Pushups", "Squats", "Pullups", "Leg Raises", "Bridges", "Handstand Pushups"] {
+            XCTAssertTrue(app.staticTexts[name].exists, "\(name) が英語で出ていない")
+        }
+        XCTAssertTrue(app.staticTexts["Step 1 · Wall Pushups"].exists, "段の名前が英語になっていない")
+        XCTAssertTrue(app.staticTexts["No sessions yet"].exists)
+        XCTAssertTrue(app.tabBars.buttons["History"].exists)
+
+        // キーがそのまま出ていないこと(翻訳が引けていないときの見え方)
+        for key in ["list_title", "list_footer", "exercise_pushup", "step_pushup_1", "tab_history"] {
+            XCTAssertFalse(app.staticTexts[key].exists, "\(key) の翻訳が引けていない")
+        }
+
+        app.staticTexts["Pushups"].tap()
+        XCTAssertTrue(app.navigationBars["Pushups"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Step 1 of 10"].exists)
+        XCTAssertTrue(app.staticTexts["Beginner"].exists)
+        app.buttons["Log a session"].tap()
+        XCTAssertTrue(app.navigationBars["Log a session"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Set 1"].exists)
+    }
+}
+
+// MARK: - 計測の除外
+
+/// 「UIテストのイベントが本番の集計に混ざらないこと」を確かめる。
+///
+/// 除外は“送っていないこと”なので、画面にも通信にも何も現れず、壊れても気づけない。
+/// 他アプリでは引数の1文字違い(`-uiTestReset` / `-uitestReset`)で除外が効かず、
+/// 実際にテストのイベントが本番に混ざった。ここではDEBUGビルドだけに入れた
+/// 診断行(設定のいちばん下)を読んで、両方向から判定する。
+extension SixStepsUITests {
+
+    func testAnalyticsIsOffUnderUITestArgument() throws {
+        let app = launchApp()           // -uiTestReset つき = 本番の集計から外れる起動
+        saveOneLog(app)                 // 本番なら app_open と log_saved が積まれる操作
+
+        openSettings(app)
+        XCTAssertTrue(scrollTo(app.staticTexts["analytics=off"], in: app),
+                      "UIテストからの起動なのに計測が止まっていない")
+        XCTAssertTrue(scrollTo(app.staticTexts["queued=0"], in: app),
+                      "除外されているのにイベントが積まれている")
+        XCTAssertTrue(scrollTo(app.staticTexts["last=-"], in: app),
+                      "除外されているのに track() を通ったイベントがある")
+    }
+
+    /// 裏返しの確認。引数が無ければ同じ操作でちゃんと積まれる
+    /// (常に止まっているだけ、という作りになっていないこと)。
+    /// 送信そのものは -analyticsDryRun で止めてあるので、本番には何も飛ばない。
+    func testAnalyticsQueuesEventsWithoutTheUITestArgument() throws {
+        let app = launchApp(extraArguments: [analyticsDryRunArgument])
+        saveOneLog(app)
+
+        openSettings(app)
+        XCTAssertTrue(scrollTo(app.staticTexts["analytics=dryrun"], in: app),
+                      "計測が動く状態で起動できていない")
+        XCTAssertTrue(scrollTo(app.staticTexts["queued=2"], in: app),
+                      "app_open と log_saved の2件が積まれていない")
+        // 属性まで見る。種目・ステップ番号・到達段階が載っていなければ、
+        // 届いても「どの段で記録されたか」が読めない。
+        XCTAssertTrue(scrollTo(app.staticTexts["last=log_saved exercise=pushup level=beginner step=1"], in: app),
+                      "log_saved の属性が期待どおりでない")
+    }
+
+    // MARK: 共通の操作
+
+    private func saveOneLog(_ app: XCUIApplication) {
+        XCTAssertTrue(app.staticTexts["腕立て伏せ"].waitForExistence(timeout: 10))
+        app.staticTexts["腕立て伏せ"].tap()
+        app.buttons["記録する"].tap()
+        XCTAssertTrue(app.navigationBars["記録する"].waitForExistence(timeout: 5))
+        app.buttons["保存"].tap()
+        XCTAssertTrue(app.navigationBars["腕立て伏せ"].waitForExistence(timeout: 5))
+        app.navigationBars["腕立て伏せ"].buttons.element(boundBy: 0).tap()
+    }
+
+    private func openSettings(_ app: XCUIApplication) {
+        let list = app.navigationBars["6種目10段"]
+        XCTAssertTrue(list.waitForExistence(timeout: 5))
+        list.buttons["設定"].tap()
+        XCTAssertTrue(app.navigationBars["設定"].waitForExistence(timeout: 5))
+    }
+
+    /// Listは画面外の行を作らないことがある。見つかるまで数回スクロールする。
+    private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        if element.waitForExistence(timeout: 3) { return true }
+        for _ in 0..<5 {
+            app.swipeUp()
+            if element.exists { return true }
+        }
+        return false
+    }
+}
+
 extension SixStepsUITests {
 
     private func attach(_ app: XCUIApplication, _ name: String) {
@@ -150,3 +270,5 @@ extension SixStepsUITests {
         attach(app, "06-history")
     }
 }
+
+

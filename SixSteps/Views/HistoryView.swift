@@ -19,14 +19,14 @@ struct HistoryView: View {
                     }
                 }
             }
-            .navigationTitle("履歴")
+            .navigationTitle("history_title")
             .overlay {
                 if store.logs.isEmpty {
                     VStack(spacing: 8) {
                         Image(systemName: "clock.arrow.circlepath")
                             .font(.largeTitle)
                             .foregroundStyle(.secondary)
-                        Text("まだ記録がない")
+                        Text("history_empty")
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -42,12 +42,18 @@ struct HistoryView: View {
         grouped.keys.sorted(by: >)
     }
 
+    /// 日付の見出し。書式そのものが言語で変わるので、固定の "M月d日(E)" ではなく
+    /// 端末のロケールから組み立てる(英語なら "Mon, Dec 30")。
     private func dayLabel(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "ja_JP")
-        f.dateFormat = "M月d日(E)"
-        return f.string(from: date)
+        Self.dayFormatter.string(from: date)
     }
+
+    private static let dayFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale.current
+        f.setLocalizedDateFormatFromTemplate("MMMdE")
+        return f
+    }()
 }
 
 struct LogRow: View {
@@ -62,17 +68,26 @@ struct LogRow: View {
                     .frame(width: 22)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(showsKind ? "\(log.kind.name)　ステップ\(log.step)" : "ステップ\(log.step)")
+                Text(title)
                     .font(.subheadline)
                 Text(log.setsLabel)
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Text("計\(log.total)")
+            Text(String(format: NSLocalizedString("history_total", comment: ""), log.total))
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .contain)
+    }
+
+    private var title: String {
+        guard showsKind else {
+            return String(format: NSLocalizedString("history_row_step", comment: ""), log.step)
+        }
+        // String(format:) にインラインの ?? や三項を混ぜない。先に変数で受ける。
+        let name = log.kind.displayName
+        return String(format: NSLocalizedString("history_row_kind_step", comment: ""), name, log.step)
     }
 }

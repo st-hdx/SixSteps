@@ -1,0 +1,160 @@
+/* SixSteps — 日本語 */
+
+/* タブ */
+"tab_exercises" = "種目";
+"tab_history" = "履歴";
+
+/* 種目一覧 */
+"list_title" = "6種目10段";
+"list_footer" = "現在地は自分で決める。上級の基準を満たした記録が入ると、次のステップへ進む案内が出る。";
+"settings_button" = "設定";
+"badge_next" = "次へ";
+"trained_days" = "記録した日数";
+"trained_days_value" = "%d日";
+"step_with_name" = "ステップ%1$d　%2$@";
+"reached_level" = "%@まで到達";
+"no_logs_yet" = "まだ記録なし";
+
+/* 種目の画面 */
+"detail_section_current" = "いまここ";
+"detail_section_steps" = "10段";
+"detail_section_recent" = "最近の記録";
+"step_of_ten" = "ステップ%d / 10";
+"advance_to" = "ステップ%dへ進む";
+"advance_footer" = "上級の基準を満たした記録が入っている。";
+"log_button" = "記録する";
+
+/* 記録シート */
+"log_title" = "記録する";
+"set_index" = "%dセット目";
+"add_set" = "セットを足す";
+"log_footer" = "目標は%@。満たすと次のステップへ進める。";
+"log_date" = "日付";
+"reached_in_this_log" = "この内容で「%@」に届いている";
+"cancel" = "やめる";
+"save" = "保存";
+
+/* 履歴 */
+"history_title" = "履歴";
+"history_empty" = "まだ記録がない";
+"history_row_kind_step" = "%1$@　ステップ%2$d";
+"history_row_step" = "ステップ%d";
+"history_total" = "計%d";
+
+/* 設定 */
+"settings_title" = "設定";
+"settings_close" = "閉じる";
+"settings_section_standards" = "基準を直す";
+"settings_standards_footer" = "初期値は段の難しさから機械的に決めた目安。自分の本やコーチの指示に合わせて、ステップごとにここで直せる。";
+"settings_reset_all" = "直した基準を全部もとに戻す";
+"settings_reset_step" = "このステップをもとに戻す";
+"settings_log_count" = "記録の件数";
+"settings_log_count_value" = "%d件";
+"settings_privacy_footer" = "記録はこの端末のなかだけに保存される。アプリの使われ方を知るために、匿名のID・イベント名・種目・ステップ番号だけを送っている。記録の中身や直した基準は送らない。";
+"settings_rate" = "レビューを書く";
+"settings_section_about" = "このアプリについて";
+"standard_sets" = "セット数";
+"standard_reps" = "回数";
+"standard_seconds" = "秒数";
+"step_number_title" = "ステップ%d";
+
+/* 基準の表示 */
+"standard_label_reps" = "%1$dセット×%2$d回";
+"standard_label_seconds" = "%1$dセット×%2$d秒";
+"value_reps" = "%d回";
+"value_seconds" = "%d秒";
+"sets_label_reps" = "%@回";
+"sets_label_seconds" = "%@秒";
+"sets_separator" = " ・ ";
+
+/* 達成度 */
+"level_beginner" = "初級";
+"level_intermediate" = "中級";
+"level_progression" = "上級";
+"level_note_beginner" = "このステップに取り組める";
+"level_note_intermediate" = "折り返し地点";
+"level_note_progression" = "次のステップへ進める";
+
+/* 種目 */
+"exercise_pushup" = "腕立て伏せ";
+"exercise_squat" = "スクワット";
+"exercise_pullup" = "懸垂";
+"exercise_legraise" = "レッグレイズ";
+"exercise_bridge" = "ブリッジ";
+"exercise_handstand_pushup" = "逆立ち腕立て伏せ";
+
+/* 器具が要る段の注記 */
+"equipment_pullup" = "ステップ4以降は鉄棒かぶら下がれる場所が要る";
+"equipment_legraise" = "ステップ6以降は鉄棒かぶら下がれる場所が要る";
+
+/* 10段の名前 — 腕立て伏せ */
+"step_pushup_1" = "壁腕立て伏せ";
+"step_pushup_2" = "斜め腕立て伏せ";
+"step_pushup_3" = "膝つき腕立て伏せ";
+"step_pushup_4" = "ハーフ腕立て伏せ";
+"step_pushup_5" = "フル腕立て伏せ";
+"step_pushup_6" = "ナロー腕立て伏せ";
+"step_pushup_7" = "非対称腕立て伏せ";
+"step_pushup_8" = "ハーフ片手腕立て伏せ";
+"step_pushup_9" = "レバー腕立て伏せ";
+"step_pushup_10" = "片手腕立て伏せ";
+
+/* 10段の名前 — スクワット */
+"step_squat_1" = "肩立ちスクワット";
+"step_squat_2" = "ジャックナイフスクワット";
+"step_squat_3" = "支持つきスクワット";
+"step_squat_4" = "ハーフスクワット";
+"step_squat_5" = "フルスクワット";
+"step_squat_6" = "ナロースクワット";
+"step_squat_7" = "非対称スクワット";
+"step_squat_8" = "ハーフ片脚スクワット";
+"step_squat_9" = "補助つき片脚スクワット";
+"step_squat_10" = "片脚スクワット";
+
+/* 10段の名前 — 懸垂 */
+"step_pullup_1" = "垂直懸垂";
+"step_pullup_2" = "水平懸垂";
+"step_pullup_3" = "ジャックナイフ懸垂";
+"step_pullup_4" = "ハーフ懸垂";
+"step_pullup_5" = "フル懸垂";
+"step_pullup_6" = "ナロー懸垂";
+"step_pullup_7" = "非対称懸垂";
+"step_pullup_8" = "ハーフ片手懸垂";
+"step_pullup_9" = "補助つき片手懸垂";
+"step_pullup_10" = "片手懸垂";
+
+/* 10段の名前 — レッグレイズ */
+"step_legraise_1" = "ニータック";
+"step_legraise_2" = "床ニーレイズ";
+"step_legraise_3" = "床曲げ脚上げ";
+"step_legraise_4" = "床カエル脚上げ";
+"step_legraise_5" = "床伸ばし脚上げ";
+"step_legraise_6" = "ぶら下がりニーレイズ";
+"step_legraise_7" = "ぶら下がり曲げ脚上げ";
+"step_legraise_8" = "ぶら下がりカエル脚上げ";
+"step_legraise_9" = "部分的な伸ばし脚上げ";
+"step_legraise_10" = "ぶら下がり伸ばし脚上げ";
+
+/* 10段の名前 — ブリッジ */
+"step_bridge_1" = "ショートブリッジ";
+"step_bridge_2" = "ストレートブリッジ";
+"step_bridge_3" = "傾斜ブリッジ";
+"step_bridge_4" = "ヘッドブリッジ";
+"step_bridge_5" = "ハーフブリッジ";
+"step_bridge_6" = "フルブリッジ";
+"step_bridge_7" = "壁歩きブリッジ(下り)";
+"step_bridge_8" = "壁歩きブリッジ(上り)";
+"step_bridge_9" = "クロージングブリッジ";
+"step_bridge_10" = "立ち上がりブリッジ";
+
+/* 10段の名前 — 逆立ち腕立て伏せ */
+"step_handstand_pushup_1" = "壁ヘッドスタンド";
+"step_handstand_pushup_2" = "クロウスタンド";
+"step_handstand_pushup_3" = "壁ハンドスタンド";
+"step_handstand_pushup_4" = "ハーフ逆立ち腕立て伏せ";
+"step_handstand_pushup_5" = "逆立ち腕立て伏せ";
+"step_handstand_pushup_6" = "ナロー逆立ち腕立て伏せ";
+"step_handstand_pushup_7" = "非対称逆立ち腕立て伏せ";
+"step_handstand_pushup_8" = "ハーフ片手逆立ち腕立て伏せ";
+"step_handstand_pushup_9" = "レバー逆立ち腕立て伏せ";
+"step_handstand_pushup_10" = "片手逆立ち腕立て伏せ";

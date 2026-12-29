@@ -11,16 +11,23 @@ enum ExerciseKind: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var name: String {
+    /// 画面に出す種目名。
+    var displayName: String { NSLocalizedString(nameKey, comment: "") }
+
+    var nameKey: String {
         switch self {
-        case .pushup: return "腕立て伏せ"
-        case .squat: return "スクワット"
-        case .pullup: return "懸垂"
-        case .legRaise: return "レッグレイズ"
-        case .bridge: return "ブリッジ"
-        case .handstandPushup: return "逆立ち腕立て伏せ"
+        case .pushup: return "exercise_pushup"
+        case .squat: return "exercise_squat"
+        case .pullup: return "exercise_pullup"
+        case .legRaise: return "exercise_legraise"
+        case .bridge: return "exercise_bridge"
+        case .handstandPushup: return "exercise_handstand_pushup"
         }
     }
+
+    /// 計測に載せる種目の識別子。翻訳と無関係に固定しておく
+    /// (表示名を送ると、言語ごとに別の種目として集計されてしまう)。
+    var analyticsID: String { rawValue }
 
     var symbol: String {
         switch self {
@@ -36,8 +43,8 @@ enum ExerciseKind: String, Codable, CaseIterable, Identifiable {
     /// 器具が要るステップがあるものは、始める前に用意が要る。
     var equipmentNote: String? {
         switch self {
-        case .pullup: return "ステップ4以降は鉄棒かぶら下がれる場所が要る"
-        case .legRaise: return "ステップ6以降は鉄棒かぶら下がれる場所が要る"
+        case .pullup: return NSLocalizedString("equipment_pullup", comment: "")
+        case .legRaise: return NSLocalizedString("equipment_legraise", comment: "")
         default: return nil
         }
     }
@@ -106,33 +113,19 @@ enum ExerciseCatalog {
 
     // MARK: - 段の名前
 
+    /// 段の名前は Localizable.strings のキーで返す。
+    /// 日本語と英語で表記が違ううえ、直した基準は名前ごと端末に保存されるので、
+    /// モデルには翻訳済みの文字列ではなくキーを入れる。
     private static func stepNames(for kind: ExerciseKind) -> [String] {
+        let prefix: String
         switch kind {
-        case .pushup:
-            return ["壁腕立て伏せ", "斜め腕立て伏せ", "膝つき腕立て伏せ", "ハーフ腕立て伏せ",
-                    "フル腕立て伏せ", "ナロー腕立て伏せ", "非対称腕立て伏せ",
-                    "ハーフ片手腕立て伏せ", "レバー腕立て伏せ", "片手腕立て伏せ"]
-        case .squat:
-            return ["肩立ちスクワット", "ジャックナイフスクワット", "支持つきスクワット",
-                    "ハーフスクワット", "フルスクワット", "ナロースクワット",
-                    "非対称スクワット", "ハーフ片脚スクワット", "補助つき片脚スクワット",
-                    "片脚スクワット"]
-        case .pullup:
-            return ["垂直懸垂", "水平懸垂", "ジャックナイフ懸垂", "ハーフ懸垂", "フル懸垂",
-                    "ナロー懸垂", "非対称懸垂", "ハーフ片手懸垂", "補助つき片手懸垂", "片手懸垂"]
-        case .legRaise:
-            return ["ニータック", "床ニーレイズ", "床曲げ脚上げ", "床カエル脚上げ",
-                    "床伸ばし脚上げ", "ぶら下がりニーレイズ", "ぶら下がり曲げ脚上げ",
-                    "ぶら下がりカエル脚上げ", "部分的な伸ばし脚上げ", "ぶら下がり伸ばし脚上げ"]
-        case .bridge:
-            return ["ショートブリッジ", "ストレートブリッジ", "傾斜ブリッジ", "ヘッドブリッジ",
-                    "ハーフブリッジ", "フルブリッジ", "壁歩きブリッジ(下り)",
-                    "壁歩きブリッジ(上り)", "クロージングブリッジ", "立ち上がりブリッジ"]
-        case .handstandPushup:
-            return ["壁ヘッドスタンド", "クロウスタンド", "壁ハンドスタンド",
-                    "ハーフ逆立ち腕立て伏せ", "逆立ち腕立て伏せ", "ナロー逆立ち腕立て伏せ",
-                    "非対称逆立ち腕立て伏せ", "ハーフ片手逆立ち腕立て伏せ",
-                    "レバー逆立ち腕立て伏せ", "片手逆立ち腕立て伏せ"]
+        case .pushup: prefix = "step_pushup"
+        case .squat: prefix = "step_squat"
+        case .pullup: prefix = "step_pullup"
+        case .legRaise: prefix = "step_legraise"
+        case .bridge: prefix = "step_bridge"
+        case .handstandPushup: prefix = "step_handstand_pushup"
         }
+        return (1...10).map { "\(prefix)_\($0)" }
     }
 }

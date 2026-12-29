@@ -2,20 +2,25 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- トラッキングは行わない -->
+	<!-- このアプリが実際に送っているもの(Services/Analytics.swift が唯一の送信口):
+	       - インストール時に作る匿名のランダムUUID
+	       - イベント名4つ(app_open / log_saved / step_advanced / rate_tapped)と、
+	         その属性(種目のrawValue・ステップ番号1〜10・到達段階の3値)
+	       - アプリのバージョン(ビルド番号を含む)と、端末の言語コード
+	     送り先は自分で運用しているCloudflare Worker(ikigai-proxy)1つだけ。
+	     トレーニングの記録そのもの(セットごとの回数・秒数・日付)、直した基準の値、
+	     端末内の保存データは送っていない。広告IDもIDFVも使っていない。
+	     課金が無いアプリなので、購入に関する計測もない。 -->
 	<key>NSPrivacyTracking</key>
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 
-	<!-- TODO・習慣のタイトルやメモ、達成の記録は端末内のJSON(items.json)に保存するだけで
-	     外部送信しない。一方でファネル計測(AnalyticsService.swift)により、匿名の
-	     インストールID・イベント名・アプリバージョン・言語をCloudflare Workerへ送信している。
-	     実名やメールなどの個人識別情報とは紐付けておらず、他社のトラッキングにも使わない。 -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
 		<dict>
-			<!-- インストール時に生成する匿名のランダムUUID(IDFA/IDFVではない) -->
+			<!-- インストール時に生成する匿名のランダムUUID(IDFA/IDFVではない)。
+			     同じ端末の続きの行動をつなぐためだけに使う。 -->
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeDeviceID</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
@@ -28,7 +33,8 @@
 			</array>
 		</dict>
 		<dict>
-			<!-- イベント名(起動・作成・完了・ペイウォール表示・購入結果など)と種別 -->
+			<!-- イベント名と、その属性(どの種目のどのステップを記録したか、
+			     どの段へ進んだか、レビューの入口を押したか)。 -->
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
@@ -41,9 +47,12 @@
 			</array>
 		</dict>
 		<dict>
-			<!-- アプリバージョン・端末の言語設定 -->
+			<!-- アプリのバージョンと端末の言語コード。
+			     クラッシュや性能の情報ではないので Diagnostics ではなく
+			     「その他のデータ」として申告する(TodoStreakの申告をそのまま
+			     写さず、送っている中身から決めた)。 -->
 			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypeOtherDiagnosticData</string>
+			<string>NSPrivacyCollectedDataTypeOtherDataTypes</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
@@ -59,7 +68,10 @@
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
 		<dict>
-			<!-- 匿名インストールIDの保存に UserDefaults を使用（アプリ内でのみ利用） -->
+			<!-- UserDefaults は、このアプリ自身のデータ(トレーニングの記録・現在地・
+			     直した基準・匿名のインストールID・未送信イベントの控え・
+			     レビュー依頼を出した節目)の読み書きにだけ使う。
+			     App Groupや他アプリとは共有していない。 -->
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>

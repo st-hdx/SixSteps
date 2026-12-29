@@ -20,10 +20,10 @@ struct LogSheetView: View {
                             set: { sets[i] = max(0, $0) }
                         ), in: 0...300, step: stepWidth) {
                             HStack {
-                                Text("\(i + 1)セット目")
+                                Text(String(format: NSLocalizedString("set_index", comment: ""), i + 1))
                                     .font(.subheadline)
                                 Spacer()
-                                Text("\(sets[i])\(unit.suffix)")
+                                Text(unit.formatted(sets[i]))
                                     .font(.body.monospacedDigit().bold())
                             }
                         }
@@ -33,37 +33,43 @@ struct LogSheetView: View {
                     Button {
                         sets.append(sets.last ?? defaultValue)
                     } label: {
-                        Label("セットを足す", systemImage: "plus")
+                        Label("add_set", systemImage: "plus")
                     }
                 } header: {
-                    Text("ステップ\(number)　\(step.name)")
+                    Text(Formats.stepWithName(number, step))
                 } footer: {
-                    Text("目標は\(step.progression.label)。満たすと次のステップへ進める。")
+                    Text(logFooter)
                 }
 
                 Section {
-                    DatePicker("日付", selection: $date, displayedComponents: .date)
+                    DatePicker("log_date", selection: $date, displayedComponents: .date)
                 }
 
                 if let reached = step.reachedLevel(with: sets) {
                     Section {
-                        Label("この内容で「\(reached.label)」に届いている", systemImage: "checkmark.seal.fill")
+                        Label(reachedNote(reached), systemImage: "checkmark.seal.fill")
                             .foregroundStyle(Theme.color(for: reached))
                             .font(.subheadline)
                     }
                 }
             }
-            .navigationTitle("記録する")
+            .navigationTitle("log_title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("やめる") { dismiss() }
+                    Button("cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button("save") {
                         let entered = sets.filter { $0 > 0 }
                         if !entered.isEmpty {
                             store.addLog(kind: kind, step: number, sets: entered, date: date)
+                            Analytics.shared.track(AnalyticsEvent.logSaved, [
+                                "exercise": kind.analyticsID,
+                                "step": "\(number)",
+                                "level": step.reachedLevel(with: entered)?.rawValue ?? "none",
+                            ])
+                            ReviewPrompt.recordLogSaved(totalLogs: store.logs.count)
                         }
                         dismiss()
                     }
@@ -90,5 +96,15 @@ struct LogSheetView: View {
     /// 「セットを足す」で入る値。直前のセットに合わせる。
     private var defaultValue: Int {
         sets.last ?? step.beginner.value
+    }
+
+    private var logFooter: String {
+        let target = step.progression.label
+        return String(format: NSLocalizedString("log_footer", comment: ""), target)
+    }
+
+    private func reachedNote(_ level: StandardLevel) -> String {
+        let label = level.label
+        return String(format: NSLocalizedString("reached_in_this_log", comment: ""), label)
     }
 }

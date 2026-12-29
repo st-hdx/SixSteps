@@ -12,8 +12,8 @@ struct WorkoutLog: Codable, Identifiable, Hashable {
 
     var total: Int { sets.reduce(0, +) }
 
-    /// 「10・8」のような一覧表示。
+    /// 「10 ・ 8回」のような一覧表示。
     var setsLabel: String {
-        sets.map(String.init).joined(separator: " ・ ") + unit.suffix
+        unit.formattedList(sets)
     }
 }
