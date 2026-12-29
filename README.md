@@ -1,70 +1,70 @@
-# SixSteps（6種目10段 / Six Steps）
+# SixSteps（6種目10段）
 
-自重トレーニングの進級を記録するアプリ。無料・課金なし。
+自重トレーニングの進級を記録するiOSアプリ。無料・App内課金なし・広告なし。
 
 6種目（腕立て伏せ・スクワット・懸垂・レッグレイズ・ブリッジ・逆立ち腕立て伏せ）に
-それぞれ10段のステップがあり、各ステップに初級・中級・上級の3つの基準がある。
-上級の基準を満たした記録が入ると、次のステップへ進む案内が出る。進むかどうかは自分で決める。
+それぞれ10段のステップがあり、各ステップに初級・中級・上級の3つの目標がある。
+上級の目標を満たす記録が入ると、次のステップへ進む案内が出る。**進むかどうかは自分で決める**
+（自動では進めない）。
 
-## 名前について（公開するときの制約）
+## 名前と目標回数についての線引き（重要）
 
-「Convict Conditioning」「プリズナートレーニング」は書籍のブランド名で、版元のDragon Door自身が
-公式アプリを出している。**アプリ名・サブタイトル・キーワード・説明文に入れるとGuideline 5.2で落ちる。**
-このアプリの名前（SixSteps / 6ステップ）と段の呼び名は、書籍から切り離した一般的な動作名で揃えてある。
+着想元の書籍シリーズは版元自身が公式アプリを出しており、既存の非公式トラッカーもある。
+**Guideline 5.2（知的財産）で落ちないよう、次の線を引いてある。崩さないこと。**
 
-## 基準の数字について
+- `Convict Conditioning` / `プリズナートレーニング` / `Paul Wade` / `Dragon Door` などの語は、
+  アプリ名・サブタイトル・キーワード・説明文・スクリーンショットの文字・サポートページの
+  **どこにも入れない**（出典を匂わせる言い回しも含む）
+- **10段の目標回数は書籍の表ではない。** `Models/Exercise.swift` の
+  `ExerciseCatalog.standards(for:step:)` が、段の難しさと種目の性質から機械的に出している。
+  本の数字で使いたい人は、設定画面からステップごとに入れられる
+- 段の名前（壁腕立て伏せ、片手腕立て伏せ 等）は自重トレーニングで広く使われている動作の
+  呼び名なので使えるが、説明文では10段を列挙しない
 
-`Models/Exercise.swift` の目標回数は、**段の難しさと種目の性質だけから機械的に決めた目安**で、
-特定の本やプログラムの表を写したものではない。手元の本やコーチの指示と違っていたら、
-設定画面でステップごとに直せる（直した値は端末に保存され、初期値より優先される）。
+詳しくは `docs/app-store-listing.md` の「商標・知的財産の線引き」を参照。
 
 ## 構成
 
-- iOS 16.2 SDK（手元のXcode 14.2が上限）。SwiftDataは使えないので UserDefaults + Codable
-- 記録は端末のなか（`Services/Store.swift`）。外に出るのは計測イベントだけ
-- 日本語・英語（`Resources/ja.lproj` / `Resources/en.lproj`）。
-  **UI文字列はすべて Localizable.strings にある。** 段の名前と種目名もキーで持ち、
-  モデル（`ProgressionStep.name`）に入っているのは翻訳済みの文字列ではなくキー
-- 計測は `Services/Analytics.swift`。既存の ikigai-proxy Worker に相乗り（`app=sixsteps`）
-- UIテスト8本。`-uiTestReset` を付けて起動すると保存を消してから始まり、**計測も一切積まれない**
+- iOS 16.2 SDK（手元のXcode 14.2が上限）。SwiftDataは使えないのでUserDefaults + Codable
+- 記録は端末のなかだけ。送っているのは匿名の利用状況データのみ
+  （イベント名・種目・ステップ番号・到達段階。回数や日付そのものは送らない）
+- 計測は既存の ikigai-proxy Worker に相乗り（`app=sixsteps`）
+- 日英ローカライズ済み。UIテスト9本
 
 ```bash
+cd ~/Develop/SixSteps
 xcodebuild -project SixSteps.xcodeproj -scheme SixSteps \
   -destination 'platform=iOS Simulator,name=iPhone 14 Pro' test
 ```
 
-### 計測
+## ストア用スクリーンショット
 
-送るのは4つだけ。課金が無いので paywall 系は持たない。
+```bash
+xcodebuild -project SixSteps.xcodeproj -scheme SixSteps \
+  -destination 'platform=iOS Simulator,name=iPhone 14 Pro' \
+  -only-testing:SixStepsUITests/SixStepsUITests/testCaptureStoreScreensJapanese \
+  -only-testing:SixStepsUITests/SixStepsUITests/testCaptureStoreScreensEnglish \
+  -resultBundlePath /tmp/shots.xcresult test
+tools/extract_shots.sh /tmp/shots.xcresult Screenshots/raw
+/usr/local/bin/python3.12 tools/caption_screenshots.py
+```
 
-| イベント | 属性 |
-|---|---|
-| `app_open` | なし |
-| `log_saved` | `exercise` / `step`(1〜10) / `level`(beginner・intermediate・progression・none) |
-| `step_advanced` | `exercise` / `step`(進んだ先) |
-| `rate_tapped` | なし |
+出来上がりは `Screenshots/{ja,en}/*.png`（1179×2556、ASCの必須サイズ）。
+**製品ページの一覧では横221pxまで縮むので、端末の中の本文は原理的に読めない。**
+伝えたいことは見出し帯に書く（`CAPTIONS` を編集する）。
 
-記録の中身（セットごとの回数・秒数・日付）と、直した基準の値は送らない。
-送信キューは端末（UserDefaults）に残るので、保存した直後にアプリを落とされても消えない。
+## ビルドと配布
 
-**UIテストの除外**は `Store.isUITestRun` ただ1箇所で決める。綴りを他の場所に書き写さないこと
-（他アプリで `-uiTestReset` と `-uitestReset` の1文字違いが黙って素通りし、テストのイベントが
-本番の集計に混ざった事故がある）。効いていることは
-`testAnalyticsIsOffUnderUITestArgument` と `testAnalyticsQueuesEventsWithoutTheUITestArgument`
-の2本で両方向から見る（DEBUGビルドの設定画面いちばん下に `analytics=` / `queued=` / `last=` の
-診断行が出る。Releaseビルドには入らない）。
+手元のMac（macOS 12 / Xcode 14.2）からは提出できない。**ビルドは Xcode Cloud**
+（Apple会費に月25時間含まれ、停止中のGitHub Actionsとは別勘定）。
 
-## 公開前に残っていること
+- サポートURL: https://st-hdx.github.io/BloomJournal/sixsteps-support.html
+- プライバシーポリシーURL: https://st-hdx.github.io/BloomJournal/sixsteps-privacy.html
+- ソースは `~/Develop/BloomJournal/docs/sixsteps-{support,privacy}.html`
 
-- ASCにアプリを登録する（新規アプリの登録は画面からしかできない）。登録したら
-  **`ReviewPrompt.appStoreID` に数字のApp Store IDを入れる**（空のあいだは設定の
-  「レビューを書く」がOS標準のダイアログにフォールバックする）
-- App Privacy（ストア側の申告）を `SixSteps/PrivacyInfo.xcprivacy` と揃える
-- スクリーンショット（必須は中型ディスプレイ 1179×2556 / 1206×2622）
-- 公開したら `app-revenue-check/SKILL.md` の対象アプリ表、`check_iap_state.py` の `APPS`、
-  `check_funnel.py` の `APPS` の3箇所に追加する（`check_funnel.py` の第3要素は `sixsteps`）
+## 公開後にやること
 
-## 実機に入れる
-
-手元のMac（macOS 12 / Xcode 14.2）から直接入れられるのは、iPhoneがiOS 16.2以下のときだけ。
-それより新しければ Xcode Cloud → TestFlight を通す（ASCへのアプリ登録が要る）。
+1. `ReviewPrompt.appStoreID` に数字のApp Store IDを入れる（空のあいだはOS標準ダイアログに
+   フォールバックする）
+2. `app-revenue-check/SKILL.md` の対象アプリ表、`check_iap_state.py` の `APPS`、
+   `check_funnel.py` の `APPS`（第3要素は `sixsteps`）の**3箇所を揃える**

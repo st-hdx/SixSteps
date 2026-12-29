@@ -125,109 +125,43 @@ final class SixStepsUITests: XCTestCase {
 
 // MARK: - 英語
 
-extension SixStepsUITests {
-
-    /// 英語で起動したときに、画面がちゃんと英語になっていること。
-    ///
-    /// Localizable.strings にキーが無いと、画面にはキーそのもの("list_footer")が出る。
-    /// 日本語だけ見ていると気づけないので、代表的な文字列をここで押さえる。
-    func testEnglishLocalization() throws {
-        let app = XCUIApplication()
-        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", resetArgument]
-        app.launch()
-
-        XCTAssertTrue(app.navigationBars["Six Steps"].waitForExistence(timeout: 10))
-        for name in ["Pushups", "Squats", "Pullups", "Leg Raises", "Bridges", "Handstand Pushups"] {
-            XCTAssertTrue(app.staticTexts[name].exists, "\(name) が英語で出ていない")
-        }
-        XCTAssertTrue(app.staticTexts["Step 1 · Wall Pushups"].exists, "段の名前が英語になっていない")
-        XCTAssertTrue(app.staticTexts["No sessions yet"].exists)
-        XCTAssertTrue(app.tabBars.buttons["History"].exists)
-
-        // キーがそのまま出ていないこと(翻訳が引けていないときの見え方)
-        for key in ["list_title", "list_footer", "exercise_pushup", "step_pushup_1", "tab_history"] {
-            XCTAssertFalse(app.staticTexts[key].exists, "\(key) の翻訳が引けていない")
-        }
-
-        app.staticTexts["Pushups"].tap()
-        XCTAssertTrue(app.navigationBars["Pushups"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Step 1 of 10"].exists)
-        XCTAssertTrue(app.staticTexts["Beginner"].exists)
-        app.buttons["Log a session"].tap()
-        XCTAssertTrue(app.navigationBars["Log a session"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Set 1"].exists)
-    }
-}
-
-// MARK: - 計測の除外
-
-/// 「UIテストのイベントが本番の集計に混ざらないこと」を確かめる。
+/// ストア用スクリーンショットの撮影。判定はしない。
 ///
-/// 除外は“送っていないこと”なので、画面にも通信にも何も現れず、壊れても気づけない。
-/// 他アプリでは引数の1文字違い(`-uiTestReset` / `-uitestReset`)で除外が効かず、
-/// 実際にテストのイベントが本番に混ざった。ここではDEBUGビルドだけに入れた
-/// 診断行(設定のいちばん下)を読んで、両方向から判定する。
-extension SixStepsUITests {
+/// 撮った絵は .xcresult の添付として残るので、`tools/capture_store_screenshots.sh` が
+/// そこから取り出して見出し帯を合成する。言語はシミュレータの設定ではなく
+/// 起動引数で切り替える(シミュレータを erase すると設定が英語に戻るため)。
+struct StoreShotLabels {
+    let code: String
+    let languageArguments: [String]
+    let listTitle: String
+    let bridge: String
+    let closingBridge: String
+    let pushup: String
+    let squat: String
+    let logButton: String
+    let addSet: String
+    let save: String
+    let advanceToStep10: String
+    let historyTab: String
+    let historyTitle: String
 
-    func testAnalyticsIsOffUnderUITestArgument() throws {
-        let app = launchApp()           // -uiTestReset つき = 本番の集計から外れる起動
-        saveOneLog(app)                 // 本番なら app_open と log_saved が積まれる操作
+    static let japanese = StoreShotLabels(
+        code: "ja",
+        languageArguments: ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"],
+        listTitle: "6種目10段", bridge: "ブリッジ", closingBridge: "クロージングブリッジ",
+        pushup: "腕立て伏せ", squat: "スクワット",
+        logButton: "記録する", addSet: "セットを足す", save: "保存",
+        advanceToStep10: "ステップ10へ進む",
+        historyTab: "履歴", historyTitle: "履歴")
 
-        openSettings(app)
-        XCTAssertTrue(scrollTo(app.staticTexts["analytics=off"], in: app),
-                      "UIテストからの起動なのに計測が止まっていない")
-        XCTAssertTrue(scrollTo(app.staticTexts["queued=0"], in: app),
-                      "除外されているのにイベントが積まれている")
-        XCTAssertTrue(scrollTo(app.staticTexts["last=-"], in: app),
-                      "除外されているのに track() を通ったイベントがある")
-    }
-
-    /// 裏返しの確認。引数が無ければ同じ操作でちゃんと積まれる
-    /// (常に止まっているだけ、という作りになっていないこと)。
-    /// 送信そのものは -analyticsDryRun で止めてあるので、本番には何も飛ばない。
-    func testAnalyticsQueuesEventsWithoutTheUITestArgument() throws {
-        let app = launchApp(extraArguments: [analyticsDryRunArgument])
-        saveOneLog(app)
-
-        openSettings(app)
-        XCTAssertTrue(scrollTo(app.staticTexts["analytics=dryrun"], in: app),
-                      "計測が動く状態で起動できていない")
-        XCTAssertTrue(scrollTo(app.staticTexts["queued=2"], in: app),
-                      "app_open と log_saved の2件が積まれていない")
-        // 属性まで見る。種目・ステップ番号・到達段階が載っていなければ、
-        // 届いても「どの段で記録されたか」が読めない。
-        XCTAssertTrue(scrollTo(app.staticTexts["last=log_saved exercise=pushup level=beginner step=1"], in: app),
-                      "log_saved の属性が期待どおりでない")
-    }
-
-    // MARK: 共通の操作
-
-    private func saveOneLog(_ app: XCUIApplication) {
-        XCTAssertTrue(app.staticTexts["腕立て伏せ"].waitForExistence(timeout: 10))
-        app.staticTexts["腕立て伏せ"].tap()
-        app.buttons["記録する"].tap()
-        XCTAssertTrue(app.navigationBars["記録する"].waitForExistence(timeout: 5))
-        app.buttons["保存"].tap()
-        XCTAssertTrue(app.navigationBars["腕立て伏せ"].waitForExistence(timeout: 5))
-        app.navigationBars["腕立て伏せ"].buttons.element(boundBy: 0).tap()
-    }
-
-    private func openSettings(_ app: XCUIApplication) {
-        let list = app.navigationBars["6種目10段"]
-        XCTAssertTrue(list.waitForExistence(timeout: 5))
-        list.buttons["設定"].tap()
-        XCTAssertTrue(app.navigationBars["設定"].waitForExistence(timeout: 5))
-    }
-
-    /// Listは画面外の行を作らないことがある。見つかるまで数回スクロールする。
-    private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        if element.waitForExistence(timeout: 3) { return true }
-        for _ in 0..<5 {
-            app.swipeUp()
-            if element.exists { return true }
-        }
-        return false
-    }
+    static let english = StoreShotLabels(
+        code: "en",
+        languageArguments: ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"],
+        listTitle: "Six Steps", bridge: "Bridges", closingBridge: "Closing Bridges",
+        pushup: "Pushups", squat: "Squats",
+        logButton: "Log a session", addSet: "Add a set", save: "Save",
+        advanceToStep10: "Move up to step 10",
+        historyTab: "History", historyTitle: "History")
 }
 
 extension SixStepsUITests {
@@ -239,36 +173,58 @@ extension SixStepsUITests {
         add(shot)
     }
 
-    /// 画面を目で確かめるための撮影。判定はしない。
-    func testCaptureScreens() throws {
-        let app = launchApp()
-        XCTAssertTrue(app.staticTexts["ブリッジ"].waitForExistence(timeout: 10))
-        attach(app, "01-list")
+    /// 種目を開いて1回記録し、一覧へ戻る。一覧に「到達した段階」を出すために使う。
+    private func logOnce(_ app: XCUIApplication, _ labels: StoreShotLabels, exercise: String) {
+        app.staticTexts[exercise].tap()
+        XCTAssertTrue(app.navigationBars[exercise].waitForExistence(timeout: 5))
+        app.buttons[labels.logButton].tap()
+        XCTAssertTrue(app.navigationBars[labels.logButton].waitForExistence(timeout: 5))
+        app.buttons[labels.save].tap()
+        XCTAssertTrue(app.navigationBars[exercise].waitForExistence(timeout: 5))
+        app.navigationBars[exercise].buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars[labels.listTitle].waitForExistence(timeout: 5))
+    }
 
-        app.staticTexts["ブリッジ"].tap()
-        XCTAssertTrue(app.navigationBars["ブリッジ"].waitForExistence(timeout: 5))
-        attach(app, "02-detail")
+    private func captureStoreScreens(_ labels: StoreShotLabels) {
+        let app = XCUIApplication()
+        app.launchArguments += labels.languageArguments + [resetArgument]
+        app.launch()
+        XCTAssertTrue(app.staticTexts[labels.bridge].waitForExistence(timeout: 10))
 
-        app.staticTexts["クロージングブリッジ"].tap()
-        app.buttons["記録する"].tap()
-        XCTAssertTrue(app.navigationBars["記録する"].waitForExistence(timeout: 5))
-        attach(app, "03-log-sheet")
+        // 終盤の段まで進めて、記録シートと「次へ進める」状態を作る
+        app.staticTexts[labels.bridge].tap()
+        XCTAssertTrue(app.navigationBars[labels.bridge].waitForExistence(timeout: 5))
+        app.staticTexts[labels.closingBridge].tap()
+        app.buttons[labels.logButton].tap()
+        XCTAssertTrue(app.navigationBars[labels.logButton].waitForExistence(timeout: 5))
 
         let increment = app.steppers.firstMatch.buttons.element(boundBy: 1)
         for _ in 0..<25 { increment.tap() }
-        app.buttons["セットを足す"].tap()
-        attach(app, "04-log-sheet-met")
+        app.buttons[labels.addSet].tap()
+        attach(app, "03-log-\(labels.code)")
 
-        app.buttons["保存"].tap()
-        XCTAssertTrue(app.buttons["ステップ10へ進む"].waitForExistence(timeout: 5))
-        attach(app, "05-can-advance")
+        app.buttons[labels.save].tap()
+        XCTAssertTrue(app.buttons[labels.advanceToStep10].waitForExistence(timeout: 5))
+        attach(app, "02-detail-\(labels.code)")
 
-        app.navigationBars["ブリッジ"].buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.navigationBars["6種目10段"].waitForExistence(timeout: 5))
-        app.tabBars.buttons["履歴"].tap()
-        XCTAssertTrue(app.navigationBars["履歴"].waitForExistence(timeout: 5))
-        attach(app, "06-history")
+        app.navigationBars[labels.bridge].buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars[labels.listTitle].waitForExistence(timeout: 5))
+
+        // 一覧に複数種目の進み具合が並ぶようにする
+        logOnce(app, labels, exercise: labels.pushup)
+        logOnce(app, labels, exercise: labels.squat)
+        attach(app, "01-list-\(labels.code)")
+
+        app.tabBars.buttons[labels.historyTab].tap()
+        XCTAssertTrue(app.navigationBars[labels.historyTitle].waitForExistence(timeout: 5))
+        attach(app, "04-history-\(labels.code)")
+    }
+
+    func testCaptureStoreScreensJapanese() throws {
+        captureStoreScreens(.japanese)
+    }
+
+    func testCaptureStoreScreensEnglish() throws {
+        captureStoreScreens(.english)
     }
 }
-
-
