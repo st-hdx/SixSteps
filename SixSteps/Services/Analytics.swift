@@ -287,10 +287,10 @@ enum ReviewPrompt {
 
     /// 設定の「レビューを書く」が開く先。
     ///
-    /// **ASCにアプリを登録したら、ここに数字のApp Store IDを入れること。**
-    /// 空のあいだはOS標準のダイアログにフォールバックする(押しても何も起きない
-    /// ボタンにはしない)。登録前なので、まだ本当のIDが存在しない。
-    static let appStoreID = ""
+    /// App Store ID。2026-12-30にASCへ登録して採番された。
+    /// 空にするとレビューリンクは出さず、OS標準のダイアログにフォールバックする
+    /// (押しても何も起きないボタンにはしない)。
+    static let appStoreID = "6853864576"
 
     static var writeReviewURL: URL? {
         guard !appStoreID.isEmpty else { return nil }
