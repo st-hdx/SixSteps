@@ -1,0 +1,167 @@
+import Foundation
+import Combine
+
+/// 端末のなかだけで完結する保存庫。サーバーには何も送らない。
+final class Store: ObservableObject {
+
+    @Published private(set) var logs: [WorkoutLog] = []
+    /// 種目ごとの現在地(ステップ番号)。進めるかどうかは自分で決める。
+    @Published private(set) var currentSteps: [String: Int] = [:]
+    /// 本と違っていたときに差し替えた基準。キーは "pushup-5" の形。
+    @Published private(set) var overrides: [String: ProgressionStep] = [:]
+
+    private let defaults: UserDefaults
+    private let logsKey = "logs.v1"
+    private let stepsKey = "currentSteps.v1"
+    private let overridesKey = "overrides.v1"
+
+    /// UIテストから起動したときだけ保存を消す。
+    /// 引数名を1文字でも間違えると黙って素通りするので、綴りはここだけに書く。
+    static let resetArgument = "-uiTestReset"
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        if ProcessInfo.processInfo.arguments.contains(Self.resetArgument) {
+            for key in [logsKey, stepsKey, overridesKey] {
+                defaults.removeObject(forKey: key)
+            }
+        }
+        load()
+    }
+
+    // MARK: - ステップの表
+
+    static func key(_ kind: ExerciseKind, _ number: Int) -> String {
+        "\(kind.rawValue)-\(number)"
+    }
+
+    /// 基準を差し替えたぶんを反映したステップ一覧。
+    func steps(for kind: ExerciseKind) -> [ProgressionStep] {
+        ExerciseCatalog.steps(for: kind).map { overrides[Self.key(kind, $0.number)] ?? $0 }
+    }
+
+    func step(_ kind: ExerciseKind, _ number: Int) -> ProgressionStep {
+        let all = steps(for: kind)
+        let clamped = min(max(number, 1), all.count)
+        return all[clamped - 1]
+    }
+
+    func updateStandards(_ kind: ExerciseKind, _ number: Int,
+                         beginner: Standard, intermediate: Standard, progression: Standard) {
+        var s = step(kind, number)
+        s.beginner = beginner
+        s.intermediate = intermediate
+        s.progression = progression
+        overrides[Self.key(kind, number)] = s
+        save()
+    }
+
+    func resetStandards(_ kind: ExerciseKind, _ number: Int) {
+        overrides.removeValue(forKey: Self.key(kind, number))
+        save()
+    }
+
+    var hasOverrides: Bool { !overrides.isEmpty }
+
+    func resetAllStandards() {
+        overrides.removeAll()
+        save()
+    }
+
+    // MARK: - 現在地
+
+    func currentStep(for kind: ExerciseKind) -> Int {
+        currentSteps[kind.rawValue] ?? 1
+    }
+
+    func setCurrentStep(_ number: Int, for kind: ExerciseKind) {
+        currentSteps[kind.rawValue] = min(max(number, 1), 10)
+        save()
+    }
+
+    /// 現在のステップで上級の基準を満たした記録があれば、次に進んでよい。
+    func canAdvance(_ kind: ExerciseKind) -> Bool {
+        let number = currentStep(for: kind)
+        guard number < 10 else { return false }
+        return reachedLevel(kind, number) == .progression
+    }
+
+    func advance(_ kind: ExerciseKind) {
+        setCurrentStep(currentStep(for: kind) + 1, for: kind)
+    }
+
+    // MARK: - 記録
+
+    func addLog(kind: ExerciseKind, step number: Int, sets: [Int], date: Date = Date()) {
+        let unit = step(kind, number).unit
+        logs.append(WorkoutLog(date: date, kind: kind, step: number, sets: sets, unit: unit))
+        logs.sort { $0.date > $1.date }
+        save()
+    }
+
+    func deleteLog(_ log: WorkoutLog) {
+        logs.removeAll { $0.id == log.id }
+        save()
+    }
+
+    func logs(for kind: ExerciseKind) -> [WorkoutLog] {
+        logs.filter { $0.kind == kind }
+    }
+
+    func logs(for kind: ExerciseKind, step number: Int) -> [WorkoutLog] {
+        logs.filter { $0.kind == kind && $0.step == number }
+    }
+
+    func lastLog(for kind: ExerciseKind) -> WorkoutLog? {
+        logs(for: kind).first
+    }
+
+    /// そのステップで到達している最上位の段階。記録が無ければ nil。
+    func reachedLevel(_ kind: ExerciseKind, _ number: Int) -> StandardLevel? {
+        let s = step(kind, number)
+        var best: StandardLevel?
+        for log in logs(for: kind, step: number) {
+            guard let level = s.reachedLevel(with: log.sets) else { continue }
+            if best == nil || rank(level) > rank(best!) { best = level }
+        }
+        return best
+    }
+
+    private func rank(_ level: StandardLevel) -> Int {
+        switch level {
+        case .beginner: return 1
+        case .intermediate: return 2
+        case .progression: return 3
+        }
+    }
+
+    /// 記録した日の数。続いているかを見るための素朴な指標。
+    var trainedDayCount: Int {
+        Set(logs.map { Calendar.current.startOfDay(for: $0.date) }).count
+    }
+
+    // MARK: - 保存
+
+    private func load() {
+        let decoder = JSONDecoder()
+        if let data = defaults.data(forKey: logsKey),
+           let decoded = try? decoder.decode([WorkoutLog].self, from: data) {
+            logs = decoded.sorted { $0.date > $1.date }
+        }
+        if let data = defaults.data(forKey: stepsKey),
+           let decoded = try? decoder.decode([String: Int].self, from: data) {
+            currentSteps = decoded
+        }
+        if let data = defaults.data(forKey: overridesKey),
+           let decoded = try? decoder.decode([String: ProgressionStep].self, from: data) {
+            overrides = decoded
+        }
+    }
+
+    private func save() {
+        let encoder = JSONEncoder()
+        if let data = try? encoder.encode(logs) { defaults.set(data, forKey: logsKey) }
+        if let data = try? encoder.encode(currentSteps) { defaults.set(data, forKey: stepsKey) }
+        if let data = try? encoder.encode(overrides) { defaults.set(data, forKey: overridesKey) }
+    }
+}

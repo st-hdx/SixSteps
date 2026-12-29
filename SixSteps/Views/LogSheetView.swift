@@ -1,0 +1,94 @@
+import SwiftUI
+
+struct LogSheetView: View {
+    @EnvironmentObject private var store: Store
+    @Environment(\.dismiss) private var dismiss
+
+    let kind: ExerciseKind
+    let number: Int
+
+    @State private var sets: [Int] = []
+    @State private var date = Date()
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    ForEach(sets.indices, id: \.self) { i in
+                        Stepper(value: Binding(
+                            get: { sets[i] },
+                            set: { sets[i] = max(0, $0) }
+                        ), in: 0...300, step: stepWidth) {
+                            HStack {
+                                Text("\(i + 1)セット目")
+                                    .font(.subheadline)
+                                Spacer()
+                                Text("\(sets[i])\(unit.suffix)")
+                                    .font(.body.monospacedDigit().bold())
+                            }
+                        }
+                    }
+                    .onDelete { sets.remove(atOffsets: $0) }
+
+                    Button {
+                        sets.append(sets.last ?? defaultValue)
+                    } label: {
+                        Label("セットを足す", systemImage: "plus")
+                    }
+                } header: {
+                    Text("ステップ\(number)　\(step.name)")
+                } footer: {
+                    Text("目標は\(step.progression.label)。満たすと次のステップへ進める。")
+                }
+
+                Section {
+                    DatePicker("日付", selection: $date, displayedComponents: .date)
+                }
+
+                if let reached = step.reachedLevel(with: sets) {
+                    Section {
+                        Label("この内容で「\(reached.label)」に届いている", systemImage: "checkmark.seal.fill")
+                            .foregroundStyle(Theme.color(for: reached))
+                            .font(.subheadline)
+                    }
+                }
+            }
+            .navigationTitle("記録する")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("やめる") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存") {
+                        let entered = sets.filter { $0 > 0 }
+                        if !entered.isEmpty {
+                            store.addLog(kind: kind, step: number, sets: entered, date: date)
+                        }
+                        dismiss()
+                    }
+                    .disabled(sets.allSatisfy { $0 == 0 })
+                }
+            }
+            .onAppear {
+                guard sets.isEmpty else { return }
+                // 前回やった内容をそのまま出す。初回は初級の基準から。
+                // (上級の基準で埋めると、初日に50回から減らす操作になる)
+                if let last = store.logs(for: kind, step: number).first, !last.sets.isEmpty {
+                    sets = last.sets
+                } else {
+                    sets = Array(repeating: step.beginner.value, count: max(1, step.beginner.sets))
+                }
+            }
+        }
+    }
+
+    private var step: ProgressionStep { store.step(kind, number) }
+    private var unit: StandardUnit { step.unit }
+    private var stepWidth: Int { unit == .seconds ? 5 : 1 }
+
+    /// 「セットを足す」で入る値。直前のセットに合わせる。
+    private var defaultValue: Int {
+        sets.last ?? step.beginner.value
+    }
+}
