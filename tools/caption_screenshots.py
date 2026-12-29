@@ -6,10 +6,16 @@
 伝えたいことは全部この帯に書く。
 
     /usr/local/bin/python3.12 tools/caption_screenshots.py
+    /usr/local/bin/python3.12 tools/caption_screenshots.py --raw Screenshots/raw-6.9 --suffix -6.9
 
-入力: Screenshots/raw/<番号>-<画面>-<言語>.png (1179x2556)
-出力: Screenshots/<言語>/<番号>-<画面>.png (同じ寸法)
+入力: Screenshots/raw/<番号>-<画面>-<言語>.png
+出力: Screenshots/<言語><接尾辞>/<番号>-<画面>.png (入力と同じ寸法)
+
+帯の高さも文字の大きさも幅に対する比で決めているので、6.1インチ(1179x2556)でも
+6.9インチ(1290x2796)でも同じ見た目になる。**必須なのは中型(1179x2556か1206x2622)**で、
+6.9インチは任意枠。
 """
+import argparse
 import os
 import re
 import sys
@@ -17,7 +23,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW = os.path.join(ROOT, "Screenshots", "raw")
+DEFAULT_RAW = os.path.join(ROOT, "Screenshots", "raw")
 
 # ファイル名の番号で対応づける。1行が長いと縮小時に読めないので2行に割る。
 CAPTIONS = {
@@ -49,6 +55,8 @@ PAGE_BG = (244, 242, 250)
 
 BAND_RATIO = 0.27          # 帯の高さ(全体比)
 STATUS_BAR_RATIO = 0.058   # 撮影時の時刻とDynamic Islandを残さないため画面上端を切る
+# シートの画面は背面が暗くなっていて、上端に黒が細く残る。そこだけ深めに切る。
+CROP_OVERRIDE = {"03": 0.075}
 SHOT_WIDTH_RATIO = 0.84    # 帯の下に置く画面の幅(全体比)
 FONT_RATIO = 0.072
 LINE_GAP_RATIO = 0.018
@@ -84,7 +92,7 @@ def round_corners(img, radius):
     return out
 
 
-def compose(src_path, lines, lang):
+def compose(src_path, lines, lang, crop_ratio=STATUS_BAR_RATIO):
     src = Image.open(src_path).convert("RGB")
     W, H = src.size
 
@@ -106,7 +114,7 @@ def compose(src_path, lines, lang):
         y += th + gap
 
     # ---- 画面(ステータスバーを落としてから縮める)
-    cropped = src.crop((0, int(H * STATUS_BAR_RATIO), W, H))
+    cropped = src.crop((0, int(H * crop_ratio), W, H))
     shot_w = int(W * SHOT_WIDTH_RATIO)
     shot_h = int(cropped.size[1] * shot_w / cropped.size[0])
     shot = cropped.resize((shot_w, shot_h), Image.LANCZOS)
@@ -123,11 +131,17 @@ def compose(src_path, lines, lang):
 
 
 def main():
-    if not os.path.isdir(RAW):
-        sys.exit(f"{RAW} が無い。先に撮影して tools/extract_shots.sh で取り出すこと")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--raw", default=DEFAULT_RAW, help="素のスクリーンショットのあるディレクトリ")
+    ap.add_argument("--suffix", default="", help="出力ディレクトリ名に足す接尾辞(例: -6.9)")
+    args = ap.parse_args()
+
+    raw = args.raw if os.path.isabs(args.raw) else os.path.join(ROOT, args.raw)
+    if not os.path.isdir(raw):
+        sys.exit(f"{raw} が無い。先に撮影して tools/extract_shots.sh で取り出すこと")
 
     made = 0
-    for name in sorted(os.listdir(RAW)):
+    for name in sorted(os.listdir(raw)):
         m = re.match(r"(\d+)-([a-z-]+)-(ja|en)\.png$", name)
         if not m:
             continue
@@ -136,10 +150,11 @@ def main():
         if not lines:
             print(f"見出しが未定義: {name}")
             continue
-        out_dir = os.path.join(ROOT, "Screenshots", lang)
+        out_dir = os.path.join(ROOT, "Screenshots", lang + args.suffix)
         os.makedirs(out_dir, exist_ok=True)
         out = os.path.join(out_dir, f"{number}-{screen}.png")
-        compose(os.path.join(RAW, name), lines, lang).save(out)
+        crop = CROP_OVERRIDE.get(number, STATUS_BAR_RATIO)
+        compose(os.path.join(raw, name), lines, lang, crop).save(out)
         made += 1
         print(f"{name} -> {os.path.relpath(out, ROOT)}")
     print(f"{made}枚")
