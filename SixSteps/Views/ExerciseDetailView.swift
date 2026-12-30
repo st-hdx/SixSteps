@@ -40,7 +40,7 @@ struct ExerciseDetailView: View {
                 }
             }
 
-            Section("detail_section_steps") {
+            Section {
                 ForEach(store.steps(for: kind)) { step in
                     StepRow(kind: kind, step: step, isCurrent: step.number == current)
                         .contentShape(Rectangle())
@@ -48,6 +48,11 @@ struct ExerciseDetailView: View {
                             store.setCurrentStep(step.number, for: kind)
                         }
                 }
+            } header: {
+                Text("detail_section_steps")
+            } footer: {
+                // 見た目にボタンらしさが無いので、触ると現在地が動くことを書いておく
+                Text("detail_section_steps_hint")
             }
 
             let recent = store.logs(for: kind).prefix(5)

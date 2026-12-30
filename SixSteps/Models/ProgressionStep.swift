@@ -44,10 +44,15 @@ struct Standard: Codable, Equatable, Hashable {
     }
 
     /// 記録したセット列がこの基準を満たしているか。
-    /// 規定のセット数ぶん、すべてが規定値以上であることを求める。
+    /// 規定のセット数ぶんが規定値以上であればよく、**何セット目かは問わない。**
+    ///
+    /// 入れた順の先頭から数えると、ウォームアップの軽いセットを1つ目に置く人が
+    /// 何回やっても進級できなくなる(4回・29回・29回が初級どまりになる)。
+    /// 0回のセットは「やらなかった枠」なので数に入れない。保存時にも落としている。
     func isMet(by recorded: [Int]) -> Bool {
-        guard recorded.count >= sets else { return false }
-        return recorded.prefix(sets).allSatisfy { $0 >= value }
+        let done = recorded.filter { $0 > 0 }.sorted(by: >)
+        guard done.count >= sets else { return false }
+        return done.prefix(sets).allSatisfy { $0 >= value }
     }
 }
 

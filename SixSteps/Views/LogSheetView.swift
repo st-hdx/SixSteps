@@ -42,7 +42,10 @@ struct LogSheetView: View {
                 }
 
                 Section {
-                    DatePicker("log_date", selection: $date, displayedComponents: .date)
+                    // 未来の日付は選ばせない。履歴の先頭に居座り、
+                    // 「記録した日数」にも数えられてしまう。
+                    DatePicker("log_date", selection: $date, in: ...Date(),
+                               displayedComponents: .date)
                 }
 
                 if let reached = step.reachedLevel(with: sets) {

@@ -18,6 +18,7 @@
 /* Exercise detail */
 "detail_section_current" = "Where you are";
 "detail_section_steps" = "All 10 steps";
+"detail_section_steps_hint" = "Tap any step to make it your current one.";
 "detail_section_recent" = "Recent sessions";
 "step_of_ten" = "Step %d of 10";
 "advance_to" = "Move up to step %d";

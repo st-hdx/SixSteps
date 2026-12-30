@@ -153,10 +153,20 @@ private struct StandardEditor: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("save") {
-                    store.updateStandards(kind, number,
-                                          beginner: beginner,
-                                          intermediate: intermediate,
-                                          progression: progression)
+                    // 既定値と同じ内容なら「直した」として残さない。
+                    // もとに戻した直後に保存すると、中身が既定値のままの差し替えが
+                    // 作られてしまい、「直した基準がある」と出続ける。
+                    let base = ExerciseCatalog.steps(for: kind)[number - 1]
+                    if beginner == base.beginner
+                        && intermediate == base.intermediate
+                        && progression == base.progression {
+                        store.resetStandards(kind, number)
+                    } else {
+                        store.updateStandards(kind, number,
+                                              beginner: beginner,
+                                              intermediate: intermediate,
+                                              progression: progression)
+                    }
                     dismiss()
                 }
             }

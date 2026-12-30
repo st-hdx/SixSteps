@@ -93,11 +93,14 @@ enum ExerciseCatalog {
     private static func standards(for kind: ExerciseKind,
                                   step: Int) -> (Standard, Standard, Standard) {
         if isHold(kind, step) {
-            // 15秒 → 30秒 → 60秒。段が上がるほど基準は短くする
+            // 15秒 → 30秒 → 60秒。段が上がるほど基準は短くする。
+            // **5の倍数に丸める。** 記録シートも設定も秒のStepperは5秒刻みなので、
+            // 11秒や22秒を目標にすると、その値ちょうどに合わせられない。
+            let toFive = { (v: Int) in max(5, v / 5 * 5) }
             let top = [60, 45, 30][step - 1]
-            return (Standard(1, max(10, top / 4), .seconds),
-                    Standard(1, max(15, top / 2), .seconds),
-                    Standard(1, top, .seconds))
+            return (Standard(1, toFive(max(10, top / 4)), .seconds),
+                    Standard(1, toFive(max(15, top / 2)), .seconds),
+                    Standard(1, toFive(top), .seconds))
         }
 
         // 段が1つ上がるごとに7%ずつ目標回数を下げる。下限は3回

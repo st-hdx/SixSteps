@@ -18,6 +18,7 @@
 /* 種目の画面 */
 "detail_section_current" = "いまここ";
 "detail_section_steps" = "10段";
+"detail_section_steps_hint" = "どの段でもタップすると現在地になります。";
 "detail_section_recent" = "最近の記録";
 "step_of_ten" = "ステップ%d / 10";
 "advance_to" = "ステップ%dへ進む";

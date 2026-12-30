@@ -85,6 +85,35 @@ final class SixStepsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["ステップ10へ進む"].exists)
     }
 
+    /// 何セット目かで判定が変わらない。
+    /// ウォームアップの軽いセットを1つ目に置く人が、規定セット数を満たしているのに
+    /// 一生進級できなくなっていた(2026-12-30に修正)。
+    func testProgressionDoesNotDependOnSetOrder() throws {
+        let app = launchApp()
+        XCTAssertTrue(app.staticTexts["ブリッジ"].waitForExistence(timeout: 10))
+        app.staticTexts["ブリッジ"].tap()
+
+        let step9 = app.staticTexts["クロージングブリッジ"]
+        XCTAssertTrue(step9.waitForExistence(timeout: 5))
+        step9.tap()
+        app.buttons["記録する"].tap()
+        XCTAssertTrue(app.navigationBars["記録する"].waitForExistence(timeout: 5))
+
+        // 1セット目は初級の値のまま触らず、2・3セット目だけ上級を超えさせる
+        app.buttons["セットを足す"].tap()
+        app.buttons["セットを足す"].tap()
+        for i in 1...2 {
+            let increment = app.steppers.element(boundBy: i).buttons.element(boundBy: 1)
+            for _ in 0..<12 { increment.tap() }
+        }
+
+        XCTAssertTrue(app.staticTexts["この内容で「上級」に届いている"].waitForExistence(timeout: 3),
+                      "先頭の軽いセットのせいで上級に届かないと判定されている")
+        app.buttons["保存"].tap()
+        XCTAssertTrue(app.buttons["ステップ10へ進む"].waitForExistence(timeout: 5),
+                      "規定セット数を満たしているのに進む案内が出ない")
+    }
+
     /// 基準に届かない記録では進む案内が出ない。
     func testLoggingBelowStandardDoesNotUnlock() throws {
         let app = launchApp()
@@ -124,6 +153,111 @@ final class SixStepsUITests: XCTestCase {
 }
 
 // MARK: - 英語
+
+extension SixStepsUITests {
+
+    /// 英語で起動したときに、画面がちゃんと英語になっていること。
+    ///
+    /// Localizable.strings にキーが無いと、画面にはキーそのもの("list_footer")が出る。
+    /// 日本語だけ見ていると気づけないので、代表的な文字列をここで押さえる。
+    func testEnglishLocalization() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", resetArgument]
+        app.launch()
+
+        XCTAssertTrue(app.navigationBars["Six Steps"].waitForExistence(timeout: 10))
+        for name in ["Pushups", "Squats", "Pullups", "Leg Raises", "Bridges", "Handstand Pushups"] {
+            XCTAssertTrue(app.staticTexts[name].exists, "\(name) が英語で出ていない")
+        }
+        XCTAssertTrue(app.staticTexts["Step 1 · Wall Pushups"].exists, "段の名前が英語になっていない")
+        XCTAssertTrue(app.staticTexts["No sessions yet"].exists)
+        XCTAssertTrue(app.tabBars.buttons["History"].exists)
+
+        // キーがそのまま出ていないこと(翻訳が引けていないときの見え方)
+        for key in ["list_title", "list_footer", "exercise_pushup", "step_pushup_1", "tab_history"] {
+            XCTAssertFalse(app.staticTexts[key].exists, "\(key) の翻訳が引けていない")
+        }
+
+        app.staticTexts["Pushups"].tap()
+        XCTAssertTrue(app.navigationBars["Pushups"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Step 1 of 10"].exists)
+        XCTAssertTrue(app.staticTexts["Beginner"].exists)
+        app.buttons["Log a session"].tap()
+        XCTAssertTrue(app.navigationBars["Log a session"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Set 1"].exists)
+    }
+}
+
+// MARK: - 計測の除外
+
+/// 「UIテストのイベントが本番の集計に混ざらないこと」を確かめる。
+///
+/// 除外は“送っていないこと”なので、画面にも通信にも何も現れず、壊れても気づけない。
+/// 他アプリでは引数の1文字違い(`-uiTestReset` / `-uitestReset`)で除外が効かず、
+/// 実際にテストのイベントが本番に混ざった。ここではDEBUGビルドだけに入れた
+/// 診断行(設定のいちばん下)を読んで、両方向から判定する。
+extension SixStepsUITests {
+
+    func testAnalyticsIsOffUnderUITestArgument() throws {
+        let app = launchApp()           // -uiTestReset つき = 本番の集計から外れる起動
+        saveOneLog(app)                 // 本番なら app_open と log_saved が積まれる操作
+
+        openSettings(app)
+        XCTAssertTrue(scrollTo(app.staticTexts["analytics=off"], in: app),
+                      "UIテストからの起動なのに計測が止まっていない")
+        XCTAssertTrue(scrollTo(app.staticTexts["queued=0"], in: app),
+                      "除外されているのにイベントが積まれている")
+        XCTAssertTrue(scrollTo(app.staticTexts["last=-"], in: app),
+                      "除外されているのに track() を通ったイベントがある")
+    }
+
+    /// 裏返しの確認。引数が無ければ同じ操作でちゃんと積まれる
+    /// (常に止まっているだけ、という作りになっていないこと)。
+    /// 送信そのものは -analyticsDryRun で止めてあるので、本番には何も飛ばない。
+    func testAnalyticsQueuesEventsWithoutTheUITestArgument() throws {
+        let app = launchApp(extraArguments: [analyticsDryRunArgument])
+        saveOneLog(app)
+
+        openSettings(app)
+        XCTAssertTrue(scrollTo(app.staticTexts["analytics=dryrun"], in: app),
+                      "計測が動く状態で起動できていない")
+        XCTAssertTrue(scrollTo(app.staticTexts["queued=2"], in: app),
+                      "app_open と log_saved の2件が積まれていない")
+        // 属性まで見る。種目・ステップ番号・到達段階が載っていなければ、
+        // 届いても「どの段で記録されたか」が読めない。
+        XCTAssertTrue(scrollTo(app.staticTexts["last=log_saved exercise=pushup level=beginner step=1"], in: app),
+                      "log_saved の属性が期待どおりでない")
+    }
+
+    // MARK: 共通の操作
+
+    private func saveOneLog(_ app: XCUIApplication) {
+        XCTAssertTrue(app.staticTexts["腕立て伏せ"].waitForExistence(timeout: 10))
+        app.staticTexts["腕立て伏せ"].tap()
+        app.buttons["記録する"].tap()
+        XCTAssertTrue(app.navigationBars["記録する"].waitForExistence(timeout: 5))
+        app.buttons["保存"].tap()
+        XCTAssertTrue(app.navigationBars["腕立て伏せ"].waitForExistence(timeout: 5))
+        app.navigationBars["腕立て伏せ"].buttons.element(boundBy: 0).tap()
+    }
+
+    private func openSettings(_ app: XCUIApplication) {
+        let list = app.navigationBars["6種目10段"]
+        XCTAssertTrue(list.waitForExistence(timeout: 5))
+        list.buttons["設定"].tap()
+        XCTAssertTrue(app.navigationBars["設定"].waitForExistence(timeout: 5))
+    }
+
+    /// Listは画面外の行を作らないことがある。見つかるまで数回スクロールする。
+    private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        if element.waitForExistence(timeout: 3) { return true }
+        for _ in 0..<5 {
+            app.swipeUp()
+            if element.exists { return true }
+        }
+        return false
+    }
+}
 
 /// ストア用スクリーンショットの撮影。判定はしない。
 ///
