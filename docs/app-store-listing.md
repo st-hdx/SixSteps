@@ -75,6 +75,9 @@ ASC のアプリレコードはまだ無い（登録は ASC の画面でしか�
 - 「あの本の」「囚人の」のように出典を匂わせる言い回し全般
 - 書籍の10段の表そのもの（本アプリの初期値は段の難しさから機械的に出した目安であって、
   表の転載ではない。説明文にも表は載せない）
+- 書籍のプログラム（週何日・どの種目を組み合わせるかの呼び名つきの週割り）。アプリ内の
+  「おすすめのコース」3つは `Models/Course.swift` に書いた条件だけから組んだもので、
+  **コース名も書籍の呼び名を使っていない**
 
 使う一般語は `calisthenics` / `bodyweight` / `自重トレーニング` / `筋トレ`。
 段の名前（壁腕立て伏せ、片手腕立て伏せ 等）は自重トレーニングで広く使われている
@@ -185,6 +188,13 @@ Each step carries a beginner, an intermediate and a progression standard,
 written plainly as sets x reps. Meeting the beginner standard means the step is
 within reach. Meeting the progression standard means you are ready to move up.
 
+■ Three plans for the week
+If you are not sure what to do on which day, pick one of three plans: two days a
+week with four exercises, three days with all six, or one exercise a day six days
+a week. Each one lays out the whole week — which exercises, in which order, and
+which days are rest days. Pick one and the exercise list shows today's share at
+the top.
+
 ■ You decide when to move up
 When a logged set meets the progression standard, a button appears offering the
 next step. It is a suggestion, never an automatic promotion — you can also tap
@@ -228,6 +238,12 @@ talk to a doctor before you start.
 ■ 1段につき3つの基準
 各ステップに初級・中級・上級の基準が「3セット×30回」の形で書いてあります。
 初級に届けばそのステップに取り組める、上級に届けば次へ進める、という目安です。
+
+■ 1週間の組み方を3つ用意
+どの種目をどの順で、週に何回やればいいのか決まらない人のために、おすすめのコースを
+3つ入れてあります。週2日で4種目、週3日で6種目、週6日で1日1種目。どれも曜日ごとに
+やる種目とやる順、休みの日まで1週間ぶん並べてあります。コースを選ぶと、種目の一覧の
+先頭に今日やるぶんだけが出ます。
 
 ■ 進むかどうかは自分で決める
 上級の基準を満たした記録が入ると、「次のステップへ進む」ボタンが出ます。
@@ -298,7 +314,7 @@ ASCでの申告内容:
 | その他のデータ（アプリのバージョン・端末の言語） | 分析 | しない | 紐づかない |
 
 - **トレーニングの記録そのもの（セットごとの回数・日付）は送っていない。** 送るのは
-  イベント名と、どの種目・ステップ・到達段階かという区分の値だけ
+  イベント名と、どの種目・ステップ・到達段階・どのコースを開いた/選んだかという区分の値だけ
 - 広告なし、トラッキングなし（ATTのダイアログも出さない）
 - アカウント登録・ログイン・メールアドレスの入力は一切ない
 - `PrivacyInfo.xcprivacy` は2026-12-30に実装から書き直し済み（DeviceID・ProductInteraction・

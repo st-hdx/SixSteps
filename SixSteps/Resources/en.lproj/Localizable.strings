@@ -2,7 +2,45 @@
 
 /* Tabs */
 "tab_exercises" = "Exercises";
+"tab_courses" = "Plans";
 "tab_history" = "History";
+
+/* Recommended plans */
+"courses_title" = "Recommended plans";
+"courses_footer" = "All three use the same ten steps; only the weekly layout differs, and they get heavier from top to bottom. If you are unsure, start with the first one and move down once it feels light.";
+"course_summary" = "%1$@ · %2$@";
+"course_days_summary" = "%1$d days on, %2$d off";
+"course_per_day_one" = "1 exercise a day";
+"course_per_day_two" = "2 exercises a day";
+"course_rest" = "Rest";
+"course_day_order" = "%1$d. %2$@";
+"course_section_week" = "Your week";
+"course_week_footer" = "Tap an exercise to open it. The smaller line is the step you are on right now.";
+"course_section_how" = "How to run it";
+"course_how_steps" = "Start every exercise at step 1. Once a logged session meets the progression standard, the app offers the next step — you decide then whether to take it.";
+"course_how_order" = "Within a day, work through the exercises in the order listed: the first one takes the most out of you.";
+"course_how_weekday" = "Shift the weekdays to suit you. What matters is how many days a week you train, and not working the same exercise two days running.";
+
+"course_select" = "Use this plan";
+"course_is_selected" = "You are on this plan";
+"course_selected_badge" = "Current plan";
+"course_deselect" = "Stop using this plan";
+"course_select_footer" = "Pick a plan and the exercise list shows today’s share at the top. Nothing about the ten steps or your current step changes.";
+"today_section" = "Today";
+"today_rest" = "Rest day";
+"today_next_day" = "Next session is on %@.";
+"today_done" = "Done";
+"today_footer" = "From %@. Change it in the Plans tab.";
+
+"course_starter_name" = "The first four";
+"course_starter_audience" = "For beginners";
+"course_starter_why" = "Push, pull, legs and core — four exercises split across two days, three days apart. About fifteen minutes a session, with the other five days off. If you are new to bodyweight training, this is enough to start with.";
+"course_full_name" = "All six in three days";
+"course_full_audience" = "Once two days a week feels light";
+"course_full_why" = "Adds bridges and handstand work so all six exercises come round within the week. Every other day, so the same area is never worked twice running.";
+"course_daily_name" = "One a day";
+"course_daily_audience" = "If you would rather train daily";
+"course_daily_why" = "Under ten minutes a session, six days a week. The order keeps the two pushing exercises apart, and Sunday is off.";
 
 /* Exercise list */
 "list_title" = "Six Steps";
@@ -51,7 +89,7 @@
 "settings_reset_step" = "Reset this step";
 "settings_log_count" = "Sessions logged";
 "settings_log_count_value" = "%d";
-"settings_privacy_footer" = "Your sessions stay on this device. To see how the app is used, it sends only an anonymous install ID, event names, the exercise and the step number — never the contents of your sessions or the standards you adjusted.";
+"settings_privacy_footer" = "Your sessions stay on this device. To see how the app is used, it sends only an anonymous install ID, event names, the exercise, the step number and which plan you opened or chose — never the contents of your sessions or the standards you adjusted.";
 "settings_rate" = "Write a review";
 "settings_section_about" = "About";
 "standard_sets" = "Sets";

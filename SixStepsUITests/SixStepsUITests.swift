@@ -150,6 +150,89 @@ final class SixStepsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["腕立て伏せ　ステップ1"].waitForExistence(timeout: 5),
                       "履歴に記録が出ていない")
     }
+
+    /// コースのタブに3つ並び、やる量の軽い順になっている。
+    func testCoursesTabShowsThreePlans() throws {
+        let app = launchApp()
+        XCTAssertTrue(app.navigationBars["6種目10段"].waitForExistence(timeout: 10))
+
+        app.tabBars.buttons["コース"].tap()
+        XCTAssertTrue(app.navigationBars["おすすめのコース"].waitForExistence(timeout: 5))
+
+        for name in ["はじめの4種目", "6種目を3日で", "1日1種目"] {
+            XCTAssertTrue(app.staticTexts[name].exists, "\(name) が出ていない")
+        }
+        // どれが初心者向けかが、開かなくても分かること
+        XCTAssertTrue(app.staticTexts["初心者向け"].exists)
+        XCTAssertTrue(app.staticTexts["週2日・休み5日　1日2種目"].exists,
+                      "週に何日やるコースなのかが一覧に出ていない")
+    }
+
+    /// 初心者のコースは、1週間のどの曜日に何をやり、どの日が休みかまで出る。
+    /// **休みの日は行ごと省かない**(やる日だけ並ぶと毎日やるように読める)。
+    func testStarterCourseShowsWeekdaysAndRestDays() throws {
+        let app = launchApp()
+        XCTAssertTrue(app.navigationBars["6種目10段"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["コース"].tap()
+
+        let starter = app.staticTexts["はじめの4種目"]
+        XCTAssertTrue(starter.waitForExistence(timeout: 5))
+        starter.tap()
+        XCTAssertTrue(app.navigationBars["はじめの4種目"].waitForExistence(timeout: 5))
+
+        // 月=腕立て→レッグレイズ、木=懸垂→スクワット。番号がやる順
+        for label in ["1. 腕立て伏せ", "2. レッグレイズ", "1. 懸垂", "2. スクワット"] {
+            XCTAssertTrue(app.staticTexts[label].exists, "\(label) が出ていない")
+        }
+        for weekday in ["月", "木"] {
+            XCTAssertTrue(app.staticTexts[weekday].exists, "\(weekday)曜の行が出ていない")
+        }
+        let rest = app.staticTexts.matching(NSPredicate(format: "label == %@", "休み")).count
+        XCTAssertEqual(rest, 5, "休みの日が5日ぶん書かれていない")
+
+        // いま何段目かが並び、そこから種目の画面へ入れる
+        XCTAssertTrue(app.staticTexts["ステップ1　壁腕立て伏せ"].exists, "現在地が出ていない")
+        app.staticTexts["1. 腕立て伏せ"].tap()
+        XCTAssertTrue(app.navigationBars["腕立て伏せ"].waitForExistence(timeout: 5),
+                      "コースから種目の画面へ入れない")
+    }
+    /// コースを選ぶと、種目の一覧の先頭に今日のぶんが出る。やめると消える。
+    ///
+    /// **今日が何曜日かはテストの実行日で変わる**ので、曜日そのものは決め打ちにしない。
+    /// 「休み」と「今日のメニュー」のどちらか片方だけが出ていることを見る。
+    func testSelectingCourseShowsTodaysMenu() throws {
+        let app = launchApp()
+        XCTAssertTrue(app.navigationBars["6種目10段"].waitForExistence(timeout: 10))
+
+        // 選ぶ前は何も足されていない
+        XCTAssertFalse(app.staticTexts["今日やること"].exists)
+
+        app.tabBars.buttons["コース"].tap()
+        let starter = app.staticTexts["はじめの4種目"]
+        XCTAssertTrue(starter.waitForExistence(timeout: 5))
+        starter.tap()
+        XCTAssertTrue(app.navigationBars["はじめの4種目"].waitForExistence(timeout: 5))
+
+        app.buttons["このコースにする"].tap()
+        XCTAssertTrue(app.staticTexts["このコースにしている"].waitForExistence(timeout: 3),
+                      "選んだことが画面に出ていない")
+
+        app.tabBars.buttons["種目"].tap()
+        XCTAssertTrue(app.staticTexts["今日やること"].waitForExistence(timeout: 5),
+                      "一覧の先頭に今日のぶんが出ていない")
+
+        let isRest = app.staticTexts["今日は休み"].exists
+        let hasMenu = app.staticTexts["1. 腕立て伏せ"].exists || app.staticTexts["1. 懸垂"].exists
+        XCTAssertTrue(isRest != hasMenu,
+                      "休みの日と、やる日のメニューが、どちらも出ている/どちらも出ていない")
+
+        // やめると元の一覧に戻る
+        app.tabBars.buttons["コース"].tap()
+        XCTAssertTrue(app.buttons["コースをやめる"].waitForExistence(timeout: 5))
+        app.buttons["コースをやめる"].tap()
+        app.tabBars.buttons["種目"].tap()
+        XCTAssertFalse(app.staticTexts["今日やること"].exists, "やめたのに今日のぶんが残っている")
+    }
 }
 
 // MARK: - 英語
@@ -177,6 +260,20 @@ extension SixStepsUITests {
         for key in ["list_title", "list_footer", "exercise_pushup", "step_pushup_1", "tab_history"] {
             XCTAssertFalse(app.staticTexts[key].exists, "\(key) の翻訳が引けていない")
         }
+
+        app.tabBars.buttons["Plans"].tap()
+        XCTAssertTrue(app.navigationBars["Recommended plans"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["The first four"].exists)
+        XCTAssertTrue(app.staticTexts["For beginners"].exists)
+        app.staticTexts["The first four"].tap()
+        XCTAssertTrue(app.navigationBars["The first four"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Rest"].exists, "休みの日が英語で出ていない")
+        XCTAssertTrue(app.staticTexts["1. Pushups"].exists)
+        for key in ["courses_title", "course_rest", "course_starter_why", "course_how_order"] {
+            XCTAssertFalse(app.staticTexts[key].exists, "\(key) の翻訳が引けていない")
+        }
+        app.tabBars.buttons["Exercises"].tap()
+        XCTAssertTrue(app.navigationBars["Six Steps"].waitForExistence(timeout: 5))
 
         app.staticTexts["Pushups"].tap()
         XCTAssertTrue(app.navigationBars["Pushups"].waitForExistence(timeout: 5))
@@ -278,6 +375,8 @@ struct StoreShotLabels {
     let advanceToStep10: String
     let historyTab: String
     let historyTitle: String
+    let coursesTab: String
+    let starterCourse: String
 
     static let japanese = StoreShotLabels(
         code: "ja",
@@ -286,7 +385,8 @@ struct StoreShotLabels {
         pushup: "腕立て伏せ", squat: "スクワット",
         logButton: "記録する", addSet: "セットを足す", save: "保存",
         advanceToStep10: "ステップ10へ進む",
-        historyTab: "履歴", historyTitle: "履歴")
+        historyTab: "履歴", historyTitle: "履歴",
+        coursesTab: "コース", starterCourse: "はじめの4種目")
 
     static let english = StoreShotLabels(
         code: "en",
@@ -295,7 +395,8 @@ struct StoreShotLabels {
         pushup: "Pushups", squat: "Squats",
         logButton: "Log a session", addSet: "Add a set", save: "Save",
         advanceToStep10: "Move up to step 10",
-        historyTab: "History", historyTitle: "History")
+        historyTab: "History", historyTitle: "History",
+        coursesTab: "Plans", starterCourse: "The first four")
 }
 
 extension SixStepsUITests {
@@ -352,6 +453,14 @@ extension SixStepsUITests {
         app.tabBars.buttons[labels.historyTab].tap()
         XCTAssertTrue(app.navigationBars[labels.historyTitle].waitForExistence(timeout: 5))
         attach(app, "04-history-\(labels.code)")
+
+        // 初心者のコースは1週間ぶん出るので、曜日と休みが入った状態で撮る
+        app.tabBars.buttons[labels.coursesTab].tap()
+        let starter = app.staticTexts[labels.starterCourse]
+        XCTAssertTrue(starter.waitForExistence(timeout: 5))
+        starter.tap()
+        XCTAssertTrue(app.navigationBars[labels.starterCourse].waitForExistence(timeout: 5))
+        attach(app, "05-course-\(labels.code)")
     }
 
     func testCaptureStoreScreensJapanese() throws {

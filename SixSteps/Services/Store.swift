@@ -9,11 +9,14 @@ final class Store: ObservableObject {
     @Published private(set) var currentSteps: [String: Int] = [:]
     /// 本と違っていたときに差し替えた基準。キーは "pushup-5" の形。
     @Published private(set) var overrides: [String: ProgressionStep] = [:]
+    /// 選んでいるコース。選んでいなければ nil(一覧に「今日やること」は出ない)。
+    @Published private(set) var selectedCourse: CourseKind?
 
     private let defaults: UserDefaults
     private let logsKey = "logs.v1"
     private let stepsKey = "currentSteps.v1"
     private let overridesKey = "overrides.v1"
+    private let courseKey = "selectedCourse.v1"
 
     /// UIテストから起動したときだけ保存を消す。
     /// 引数名を1文字でも間違えると黙って素通りするので、綴りはここだけに書く。
@@ -49,7 +52,7 @@ final class Store: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         if Self.wantsFreshStore {
-            for key in [logsKey, stepsKey, overridesKey] {
+            for key in [logsKey, stepsKey, overridesKey, courseKey] {
                 defaults.removeObject(forKey: key)
             }
         }
@@ -93,6 +96,32 @@ final class Store: ObservableObject {
     func resetAllStandards() {
         overrides.removeAll()
         save()
+    }
+
+    // MARK: - コース
+
+    /// コースを選ぶ(nil で選択を外す)。**10段の中身も現在地も動かさない。**
+    /// 決めるのは「一覧の先頭に今日のぶんを出すかどうか」だけ。
+    func selectCourse(_ course: CourseKind?) {
+        selectedCourse = course
+        save()
+    }
+
+    func isSelected(_ course: CourseKind) -> Bool { selectedCourse == course }
+
+    /// 今日やる種目。**並びはコースが決めたやる順のまま。**
+    /// コースを選んでいなければ nil、休みの日は空の配列を返す
+    /// (空と nil を同じにすると、休みの日に「今日は休み」を出せない)。
+    func todaysPlan(on date: Date = Date(), calendar: Calendar = .current) -> [ExerciseKind]? {
+        guard let course = selectedCourse else { return nil }
+        return course.schedule[calendar.component(.weekday, from: date)] ?? []
+    }
+
+    /// その日にもう記録が入っている種目か。今日のぶんの消し込みに使う。
+    func hasLog(_ kind: ExerciseKind, on date: Date = Date(),
+                calendar: Calendar = .current) -> Bool {
+        let day = calendar.startOfDay(for: date)
+        return logs.contains { $0.kind == kind && calendar.startOfDay(for: $0.date) == day }
     }
 
     // MARK: - 現在地
@@ -183,6 +212,9 @@ final class Store: ObservableObject {
            let decoded = try? decoder.decode([String: ProgressionStep].self, from: data) {
             overrides = decoded
         }
+        if let raw = defaults.string(forKey: courseKey) {
+            selectedCourse = CourseKind(rawValue: raw)
+        }
     }
 
     private func save() {
@@ -190,5 +222,11 @@ final class Store: ObservableObject {
         if let data = try? encoder.encode(logs) { defaults.set(data, forKey: logsKey) }
         if let data = try? encoder.encode(currentSteps) { defaults.set(data, forKey: stepsKey) }
         if let data = try? encoder.encode(overrides) { defaults.set(data, forKey: overridesKey) }
+        // nil を set(_:forKey:) に渡すと型が Any? に落ちて警告になるので、消すときは removeObject
+        if let course = selectedCourse {
+            defaults.set(course.rawValue, forKey: courseKey)
+        } else {
+            defaults.removeObject(forKey: courseKey)
+        }
     }
 }

@@ -32,12 +32,14 @@ CAPTIONS = {
         "02": ["やさしい形から、", "10段で上がっていく"],
         "03": ["セットを記録すると、", "昇段できるか教えてくれる"],
         "04": ["続けた日が、", "そのまま残る"],
+        "05": ["何曜日に何をやるか、", "迷わなくていい"],
     },
     "en": {
         "01": ["See which step", "you are on"],
         "02": ["Ten steps, from the", "easiest version up"],
         "03": ["Log your sets. It tells", "you when to move up"],
         "04": ["The days you trained,", "kept as they are"],
+        "05": ["Your week, laid out —", "rest days included"],
     },
 }
 

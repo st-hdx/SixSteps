@@ -3,7 +3,8 @@ import UIKit
 import StoreKit
 
 /// 使われ方の計測。知りたいのは「入れた人が記録を続けるか」「段を上がれるか」だけなので、
-/// イベントは4つしか送らない(app_open / log_saved / step_advanced / rate_tapped)。
+/// イベントは6つしか送らない
+/// (app_open / log_saved / step_advanced / rate_tapped / course_viewed / course_selected)。
 /// 課金が無いアプリなので paywall 系は持たない。
 ///
 /// 送るのはイベント名と列挙値(種目・ステップ番号・到達段階)だけで、
@@ -239,6 +240,11 @@ enum AnalyticsEvent {
     static let stepAdvanced = "step_advanced"
     /// App Storeのレビュー入力を開いた。
     static let rateTapped = "rate_tapped"
+    /// おすすめのコースを開いた。params: ["course": コースの識別子]
+    static let courseViewed = "course_viewed"
+    /// コースを選んだ/やめた。params: ["course": コースの識別子 or "none"]
+    /// **開いた数と選んだ数の差が、コースが選ばれているかどうかの判定になる。**
+    static let courseSelected = "course_selected"
 }
 
 // MARK: - レビュー依頼

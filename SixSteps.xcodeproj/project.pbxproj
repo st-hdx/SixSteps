@@ -20,6 +20,8 @@
 		E525CD5FEABB41BBACD28B05 /* WorkoutLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CAE3CD3706143588F88FC45 /* WorkoutLog.swift */; };
 		E5185447E0C44B74B34C87E1 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2B144B130374F849FE25D83 /* Store.swift */; };
 		4D1E9F2A3B0147C58A901122 /* Analytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F2A3B01C7D4418E8B6512AA /* Analytics.swift */; };
+		B1C0F4A27D1E4F0A9C3E1102 /* Course.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C0F4A27D1E4F0A9C3E1101 /* Course.swift */; };
+		B1C0F4A27D1E4F0A9C3E1104 /* CourseListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C0F4A27D1E4F0A9C3E1103 /* CourseListView.swift */; };
 		42EC9FC9D7F34A53B81458F0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7043410C1FAB428A92C5182E /* Assets.xcassets */; };
 		AD454FA147124791A45EF8C8 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B071192B05454A7B84C2306E /* Preview Assets.xcassets */; };
 		EBB3CB5D6970494C9C748A14 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 08C8F31CC6F54E198DB2C450 /* Localizable.strings */; };
@@ -43,6 +45,8 @@
 		3CAE3CD3706143588F88FC45 /* WorkoutLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutLog.swift; sourceTree = "<group>"; };
 		C2B144B130374F849FE25D83 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		9F2A3B01C7D4418E8B6512AA /* Analytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analytics.swift; sourceTree = "<group>"; };
+		B1C0F4A27D1E4F0A9C3E1101 /* Course.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Course.swift; sourceTree = "<group>"; };
+		B1C0F4A27D1E4F0A9C3E1103 /* CourseListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseListView.swift; sourceTree = "<group>"; };
 		7043410C1FAB428A92C5182E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B071192B05454A7B84C2306E /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		153CA03BA15049FFB360BD4E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -117,6 +121,7 @@
 				2144D32F5DA542F6A0B06A1F /* LogSheetView.swift */,
 				3B8F31B262AD4A8080D8EAE8 /* HistoryView.swift */,
 				A6573A1E2FE44DC49D809C4E /* SettingsView.swift */,
+				B1C0F4A27D1E4F0A9C3E1103 /* CourseListView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -127,6 +132,7 @@
 				6C8CB3536BBA4260BA7E921C /* Exercise.swift */,
 				51C48AE1802E45A2AF8D77A4 /* ProgressionStep.swift */,
 				3CAE3CD3706143588F88FC45 /* WorkoutLog.swift */,
+				B1C0F4A27D1E4F0A9C3E1101 /* Course.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -292,6 +298,8 @@
 				E525CD5FEABB41BBACD28B05 /* WorkoutLog.swift in Sources */,
 				E5185447E0C44B74B34C87E1 /* Store.swift in Sources */,
 				4D1E9F2A3B0147C58A901122 /* Analytics.swift in Sources */,
+				B1C0F4A27D1E4F0A9C3E1102 /* Course.swift in Sources */,
+				B1C0F4A27D1E4F0A9C3E1104 /* CourseListView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

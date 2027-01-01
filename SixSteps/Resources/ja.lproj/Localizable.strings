@@ -2,7 +2,45 @@
 
 /* タブ */
 "tab_exercises" = "種目";
+"tab_courses" = "コース";
 "tab_history" = "履歴";
+
+/* おすすめのコース */
+"courses_title" = "おすすめのコース";
+"courses_footer" = "3つとも同じ10段を使う。違うのは1週間の組み方だけ。上から順にやる量が増える。迷ったら「はじめの4種目」から始めて、軽く感じるようになったら下へ移る。";
+"course_summary" = "%1$@　%2$@";
+"course_days_summary" = "週%1$d日・休み%2$d日";
+"course_per_day_one" = "1日1種目";
+"course_per_day_two" = "1日2種目";
+"course_rest" = "休み";
+"course_day_order" = "%1$d. %2$@";
+"course_section_week" = "1週間の組み方";
+"course_week_footer" = "種目をタップすると、その種目の画面に移る。下に出ているのはいまの現在地。";
+"course_section_how" = "すすめ方";
+"course_how_steps" = "どの種目もステップ1から始める。上級の基準を満たす記録が入ると次の段へ進む案内が出るので、進むかどうかはそこで決める。";
+"course_how_order" = "同じ日のなかは書いてある順にやる。先に来る種目のほうが力が要る。";
+"course_how_weekday" = "曜日はずらしてよい。大事なのは週に何日やるかと、同じ種目を2日続けてやらないこと。";
+
+"course_select" = "このコースにする";
+"course_is_selected" = "このコースにしている";
+"course_selected_badge" = "選んでいるコース";
+"course_deselect" = "コースをやめる";
+"course_select_footer" = "選ぶと、種目の一覧の先頭に今日やるぶんだけが出る。10段の中身も現在地も変わらない。";
+"today_section" = "今日やること";
+"today_rest" = "今日は休み";
+"today_next_day" = "次にやるのは%@。";
+"today_done" = "やった";
+"today_footer" = "%@のメニュー。変えるときはコースのタブから。";
+
+"course_starter_name" = "はじめの4種目";
+"course_starter_audience" = "初心者向け";
+"course_starter_why" = "押す・引く・脚・体幹の4種目だけを、中3日あけて週2日に分ける。1回15分ほどで、残りの5日は休み。自重トレーニングが初めてなら、まずはこれで足りる。";
+"course_full_name" = "6種目を3日で";
+"course_full_audience" = "週2日が軽くなったら";
+"course_full_why" = "ブリッジと逆立ち系を足して、6種目すべてを1週間で回す。1日おきなので、同じところを続けて使わない。";
+"course_daily_name" = "1日1種目";
+"course_daily_audience" = "毎日やりたい人";
+"course_daily_why" = "1回10分に満たない代わりに週6日やる。押す種目どうしが続かない並びにしてあり、日曜だけ休み。";
 
 /* 種目一覧 */
 "list_title" = "6種目10段";
@@ -51,7 +89,7 @@
 "settings_reset_step" = "このステップをもとに戻す";
 "settings_log_count" = "記録の件数";
 "settings_log_count_value" = "%d件";
-"settings_privacy_footer" = "記録はこの端末のなかだけに保存される。アプリの使われ方を知るために、匿名のID・イベント名・種目・ステップ番号だけを送っている。記録の中身や直した基準は送らない。";
+"settings_privacy_footer" = "記録はこの端末のなかだけに保存される。アプリの使われ方を知るために、匿名のID・イベント名・種目・ステップ番号・開いた/選んだコースだけを送っている。記録の中身や直した基準は送らない。";
 "settings_rate" = "レビューを書く";
 "settings_section_about" = "このアプリについて";
 "standard_sets" = "セット数";
