@@ -74,6 +74,12 @@ $PY $S/asc_screenshots.py --app $APP --locale ja --replace 1 --file Screenshots/
 
 ## 5. 審査に出す
 
+**1.0は2026-12-30に Guideline 2.1（Information Needed）で却下されている。**
+審査メモ（`docs/app-store-listing.md` の「審査メモ」）はAppleの7項目に答える形に
+直してASCへ反映済み。**残っているのは項目1の「実機で撮った画面録画」だけ**で、
+Resolution Centerへの返信に添付する（APIでは返信できない。ASCの画面から）。
+
+
 ```bash
 $PY $S/asc_submit.py --app $APP --status
 $PY $S/asc_submit.py --app $APP --version 1.0 --build <n> --dry-run
