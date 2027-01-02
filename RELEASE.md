@@ -93,6 +93,20 @@ $PY $S/asc_submit.py --app $APP --version 1.0 --build <n> --ja "..." --en "..."
 内部テスターは審査不要。ビルドがASCに届いていても、**内部グループが無いと配信されない。**
 グループ作成とテスター登録はAPIでできる。
 
+**グループがあっても、ビルドごとにグループへ紐付けないと端末に降りてこない。**
+`buildBetaDetail` が `READY_FOR_BETA_TESTING` でも、これだけでは配信対象にならない
+（2027-01-02に踏んだ。ビルド2と3を上げたのに、グループに付いていたのは1のままで、
+端末には古いビルドが入ったままだった。アプリにバージョン表示が無いので画面からは気づけない）。
+
+```python
+# 紐付け先の確認: GET /v1/betaGroups/{gid}/builds   ← 配信中のビルドが出る
+# 紐付け:         POST /v1/betaGroups/{gid}/relationships/builds
+#                 {"data": [{"type": "builds", "id": "<build id>"}]}   → 204
+```
+
+**アップロード後は必ず `GET /v1/betaGroups/{gid}/builds` を見ること。**
+`/v1/builds/{id}/betaGroups` は GET_RELATED が禁止で読めないので、グループ側から引く。
+
 ## 7. 公開後
 
 1. `app-revenue-check/SKILL.md` の対象アプリ表
